@@ -1,0 +1,40 @@
+{
+  "package": "com.orbitv.eveningchat",
+  "name": "灯火晚风",
+  "icon": "/assets/images/icon.png",
+  "features": [
+    {
+      "name": "blueos.storage.storage"
+    },
+    {
+      "name": "blueos.hardware.display.brightness"
+    },
+    {
+      "name": "blueos.storage.file"
+    }
+  ],
+  "versionName": "1.8.6",
+  "versionCode": 47,
+  "appCategory": [
+    "games"
+  ],
+  "deviceTypeList": [
+    "watch-square"
+  ],
+  "config": {
+    "designWidth": 432,
+    "debug": false
+  },
+  "display": {
+    "backgroundColor": "#15111d"
+  },
+  "minPlatformVersion": 1070,
+  "router": {
+    "entry": "pages/Home",
+    "pages": {
+      "pages/Home": {
+        "component": "index"
+      }
+    }
+  }
+}

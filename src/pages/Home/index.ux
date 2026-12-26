@@ -1,0 +1,5545 @@
+<template>
+  <div class="app">
+    <div class="safe">
+      <block if="{{view === 'intro'}}">
+        <div class="{{introClass}} {{navClass}}">
+          <div class="haze"></div>
+
+          <div class="intro-head">
+            <text class="eyebrow">LATE NIGHT TALK</text>
+            <div class="header-spacer"></div>
+            <div class="star star-a"></div>
+            <div class="star star-b"></div>
+            <div class="moon"></div>
+            <div class="settings-chip" onclick="openSettings">
+              <text class="settings-chip-text">设置</text>
+            </div>
+          </div>
+
+          <text class="title">灯火晚风</text>
+          <text class="tagline">今晚的风很轻，适合慢慢聊。</text>
+
+          <div class="background-card">
+            <div class="card-bar"></div>
+            <div class="card-body">
+              <text class="background-label">背景</text>
+              <text class="background-text">{{background}}</text>
+            </div>
+          </div>
+
+          <div class="intro-space"></div>
+
+          <block if="{{hasSave}}">
+            <div class="primary-wrap">
+              <div class="primary-button" onclick="continueGame">
+                <text class="primary-title">继续游戏</text>
+                <text class="primary-sub">{{saveSummary}}</text>
+              </div>
+            </div>
+            <div class="intro-restart" onclick="openModes">
+              <text class="intro-restart-text">重新开始</text>
+            </div>
+          </block>
+          <block else>
+            <div class="primary-wrap">
+              <div class="primary-button" onclick="openModes">
+                <text class="primary-title">进入游戏</text>
+                <text class="primary-sub">选择今晚的关系</text>
+              </div>
+            </div>
+          </block>
+          <text class="intro-foot">70,000 句固定文本 · 每天自动随机场景</text>
+        </div>
+      </block>
+
+      <block elif="{{view === 'modes'}}">
+        <div class="mode {{navClass}}">
+          <div class="haze"></div>
+          <text class="mode-eyebrow">CHOOSE YOUR STORY</text>
+          <text class="mode-title">今晚，想怎么开始？</text>
+          <text class="mode-sub">两种入口，每天自动进入一个随机场景。</text>
+
+          <div class="mode-card romance-card" onclick="startRomance">
+            <div class="mode-seal">
+              <text class="mode-seal-text">恋</text>
+            </div>
+            <div class="mode-card-copy">
+              <text class="mode-tag">直接恋爱</text>
+              <text class="mode-card-title">和知夏继续</text>
+              <text class="mode-card-sub">默认对象：林知夏 · 已经恋爱</text>
+            </div>
+            <text class="mode-arrow">›</text>
+          </div>
+
+          <div class="mode-card chase-card" onclick="openTargets">
+            <div class="mode-seal seal-violet">
+              <text class="mode-seal-text">追</text>
+            </div>
+            <div class="mode-card-copy">
+              <text class="mode-tag chase-tag">追求他人</text>
+              <text class="mode-card-title">换一个人，从头靠近</text>
+              <text class="mode-card-sub">从三位角色中选择 · 进入追求状态</text>
+            </div>
+            <text class="mode-arrow chase-arrow">›</text>
+          </div>
+
+          <div class="intro-space"></div>
+          <div class="mode-back" onclick="backIntro">
+            <text class="mode-back-text">返回背景</text>
+          </div>
+        </div>
+      </block>
+
+      <block elif="{{view === 'targets'}}">
+        <div class="mode {{navClass}}">
+          <div class="haze"></div>
+          <text class="mode-eyebrow">PURSUE SOMEONE</text>
+          <text class="mode-title">你想追求谁？</text>
+          <text class="mode-sub">从三位中选择一位，今晚开始靠近。</text>
+
+          <div class="target-option" onclick="startChase('苏遥')">
+            <div class="target-avatar target-avatar-a">
+              <text class="target-avatar-text">苏</text>
+            </div>
+            <div class="target-copy">
+              <text class="target-name">苏遥</text>
+              <text class="target-desc">安静慢热，喜欢雨天</text>
+            </div>
+            <text class="target-arrow">›</text>
+          </div>
+
+          <div class="target-option" onclick="startChase('江晚')">
+            <div class="target-avatar target-avatar-b">
+              <text class="target-avatar-text">江</text>
+            </div>
+            <div class="target-copy">
+              <text class="target-name">江晚</text>
+              <text class="target-desc">直率爱笑，说话不绕弯</text>
+            </div>
+            <text class="target-arrow">›</text>
+          </div>
+
+          <div class="target-option" onclick="startChase('顾晴')">
+            <div class="target-avatar target-avatar-c">
+              <text class="target-avatar-text">顾</text>
+            </div>
+            <div class="target-copy">
+              <text class="target-name">顾晴</text>
+              <text class="target-desc">温柔细心，总先照顾别人</text>
+            </div>
+            <text class="target-arrow">›</text>
+          </div>
+
+          <div class="intro-space"></div>
+          <div class="mode-back" onclick="backModes">
+            <text class="mode-back-text">返回模式选择</text>
+          </div>
+        </div>
+      </block>
+
+      <block elif="{{view === 'settings'}}">
+        <div class="settings-page {{navClass}}">
+          <div class="haze"></div>
+          <text class="settings-eyebrow">PREFERENCES</text>
+          <text class="settings-title">设置</text>
+          <text class="settings-sub">只保留手表上最常用的选项。</text>
+
+          <div class="setting-card" onclick="toggleKeepScreenOn">
+            <div class="setting-copy">
+              <text class="setting-name">屏幕常亮</text>
+              <text class="setting-desc">游戏打开时保持屏幕点亮</text>
+            </div>
+            <div class="setting-control">
+              <div class="switch {{keepScreenOn ? 'switch-on' : 'switch-off'}}">
+                <div class="switch-knob"></div>
+              </div>
+              <text class="setting-state-text {{keepScreenOn ? 'state-on' : 'state-off'}}">{{keepScreenOn ? '已开启' : '已关闭'}}</text>
+            </div>
+          </div>
+
+          <div class="setting-card" onclick="toggleSafeMode">
+            <div class="setting-copy">
+              <text class="setting-name">安全模式</text>
+              <text class="setting-desc">进入对话卡顿、死机或加载失败时开启</text>
+            </div>
+            <div class="setting-control">
+              <div class="switch {{safeModeEnabled ? 'switch-on' : 'switch-off'}}">
+                <div class="switch-knob"></div>
+              </div>
+              <text class="setting-state-text {{safeModeEnabled ? 'state-on' : 'state-off'}}">{{safeModeEnabled ? '已开启' : '已关闭'}}</text>
+            </div>
+          </div>
+
+          <div class="version-card">
+            <text class="version-label">当前版本</text>
+            <text class="version-value">v{{versionName}}</text>
+          </div>
+
+          <text class="setting-note">{{screenSettingMessage || '安全模式会跳过扩展语气、剧情和夜间内容，只保留基础对话。'}}</text>
+          <div class="intro-space"></div>
+          <div class="primary-wrap compact">
+            <div class="primary-button" onclick="closeSettings">
+              <text class="primary-title">返回</text>
+            </div>
+          </div>
+        </div>
+      </block>
+
+      <block elif="{{view === 'chat'}}">
+        <div class="chat chat-theme-{{sceneTheme}} {{navClass}}">
+          <div class="chat-head">
+            <div class="avatar {{avatarClass}}">
+              <text class="avatar-text">{{avatarText}}</text>
+            </div>
+            <div class="identity">
+              <text class="name">{{characterName}}</text>
+              <text class="state">{{statusLine}}</text>
+              <text class="mood-state" if="{{moodLabel}}">{{moodLabel}}</text>
+            </div>
+            <div class="counter-pill">
+              <text class="counter">{{counter}}</text>
+            </div>
+            <div class="settings-mini" onclick="openSettings">
+              <text class="settings-mini-text">设</text>
+            </div>
+          </div>
+          <div class="chat-rule"></div>
+
+          <scroll class="chat-log" scroll-y="true" scroll-bottom="{{scrollBottom}}">
+            <div class="message-list">
+              <div class="message-round" for="{{(i, round) in chatRounds}}">
+                <block if="{{round.you}}">
+                  <div class="you-row {{i === chatRounds.length - 1 ? youAnimClass : ''}}">
+                    <div class="you-bubble">
+                      <text class="you-label">你的行动</text>
+                      <text class="you-text">{{round.you}}</text>
+                    </div>
+                  </div>
+                </block>
+                <div class="her-row {{i === chatRounds.length - 1 ? herAnimClass : ''}}">
+                  <div class="her-bubble">
+                    <text class="her-label">她的回应</text>
+                    <text class="her-text">{{round.her}}</text>
+                    <text class="character-voice-label" if="{{round.voice}}">她的语气</text>
+                    <text class="character-voice-text" if="{{round.voice}}">{{round.voice}}</text>
+                    <text class="tone-label" if="{{round.tone}}">情绪变化</text>
+                    <text class="tone-text {{round.toneClass}}" if="{{round.tone}}">{{round.tone}}</text>
+                    <text class="memory-label" if="{{round.memory}}">关系记忆</text>
+                    <text class="memory-text" if="{{round.memory}}">{{round.memory}}</text>
+                    <text class="transition-label" if="{{round.note}}">场景变化</text>
+                    <text class="transition-text" if="{{round.note}}">{{round.note}}</text>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </scroll>
+
+          <block if="{{loading}}">
+            <div class="loading-card">
+              <div class="loading-dots">
+                <div class="loading-dot"></div>
+                <div class="loading-dot loading-dot-dim"></div>
+                <div class="loading-dot loading-dot-dim2"></div>
+              </div>
+              <text class="loading-title">{{loadingText}}</text>
+              <text class="loading-sub" if="{{loadError}}">网络正常时可点按下方重试</text>
+            </div>
+            <div class="primary-wrap compact" if="{{loadError}}">
+              <div class="primary-button" onclick="retryLoad">
+                <text class="primary-title">重试</text>
+              </div>
+            </div>
+          </block>
+
+          <block elif="{{dayComplete}}">
+            <div class="day-complete">
+              <div class="day-complete-rule"></div>
+              <text class="day-complete-title">{{daySummary}}</text>
+              <text class="affection-summary" if="{{affectionSummary}}">{{affectionSummary}}</text>
+              <div class="primary-wrap compact">
+                <div class="primary-button" onclick="nextDay">
+                  <text class="primary-title">进入第 {{nextDay}} 天</text>
+                  <text class="primary-sub">重新随机场景，切换概率重置</text>
+                </div>
+              </div>
+            </div>
+          </block>
+
+          <block elif="{{!dayComplete}}">
+            <div class="{{actionListClass}}">
+              <div class="action-choice {{item.pressed ? 'action-choice-pressed' : ''}}" for="{{(i, item) in actions}}" onclick="selectAction(i)">
+                <div class="action-key">
+                  <text class="action-key-text">{{item.key}}</text>
+                </div>
+                <div class="action-copy">
+                  <text class="action-tag">{{item.tag}}</text>
+                  <text class="action-text">{{item.label}}</text>
+                </div>
+              </div>
+            </div>
+          </block>
+        </div>
+      </block>
+    </div>
+  </div>
+</template>
+
+<style>
+  /* 晚风 · 夜航：低亮度深色底 + 暖色月色点缀。所有圆角元素都同时设置 border-width 与 border-color。 */
+  .app {
+    width: 432px;
+    height: 514px;
+    background: linear-gradient(180deg, #1d1829 0%, #15111d 48%, #0e0c14 100%);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .safe {
+    width: 376px;
+    height: 456px;
+    margin: 28px 28px 30px 28px;
+    flex-direction: column;
+  }
+
+  .intro,
+  .mode,
+  .settings-page,
+  .chat {
+    width: 376px;
+    height: 456px;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .haze {
+    position: absolute;
+    right: -96px;
+    top: -120px;
+    width: 250px;
+    height: 250px;
+    border-radius: 125px;
+    border-width: 1px;
+    border-color: rgba(255, 205, 180, 0.06);
+    background: linear-gradient(160deg, rgba(255, 205, 180, 0.15) 0%, rgba(255, 143, 163, 0.05) 55%, rgba(255, 143, 163, 0) 100%);
+  }
+
+  .intro-head {
+    height: 44px;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .eyebrow,
+  .mode-eyebrow,
+  .settings-eyebrow {
+    color: #a99ab3;
+    font-size: 12px;
+    letter-spacing: 2px;
+  }
+
+  .mode-eyebrow,
+  .settings-eyebrow {
+    margin-top: 6px;
+  }
+
+  .header-spacer {
+    flex: 1;
+  }
+
+  .moon {
+    width: 18px;
+    height: 18px;
+    margin-right: 14px;
+    border-radius: 9px;
+    background-color: #ffe4cf;
+    border-width: 1px;
+    border-color: #ffe4cf;
+  }
+
+  .star {
+    width: 3px;
+    height: 3px;
+    border-radius: 2px;
+    background-color: #ffe9dc;
+    border-width: 1px;
+    border-color: #ffe9dc;
+  }
+
+  .star-a {
+    margin-right: 7px;
+    opacity: 0.55;
+  }
+
+  .star-b {
+    margin-right: 7px;
+    opacity: 0.3;
+  }
+
+  .settings-chip {
+    height: 34px;
+    padding: 0 16px;
+    border-radius: 17px;
+    background-color: #241d30;
+    border-width: 1px;
+    border-color: #3a3048;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .settings-chip-text {
+    color: #e4d8ea;
+    font-size: 14px;
+  }
+
+  .title {
+    margin-top: 18px;
+    color: #fff5f7;
+    font-size: 42px;
+    font-weight: bold;
+    line-height: 50px;
+  }
+
+  .tagline {
+    margin-top: 4px;
+    color: #b7a9c0;
+    font-size: 15px;
+    line-height: 21px;
+  }
+
+  .background-card {
+    margin-top: 18px;
+    padding: 16px 16px 16px 14px;
+    border-radius: 20px;
+    background-color: #1f1a2a;
+    border-width: 1px;
+    border-color: #3a3048;
+    flex-direction: row;
+  }
+
+  .card-bar {
+    width: 4px;
+    margin: 4px 12px 4px 0;
+    border-radius: 2px;
+    background-color: #ff8fa3;
+    border-width: 1px;
+    border-color: #ff8fa3;
+  }
+
+  .card-body {
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .background-label {
+    color: #ff9fb0;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1px;
+  }
+
+  .background-text {
+    margin-top: 6px;
+    color: #ece2ee;
+    font-size: 17px;
+    line-height: 26px;
+    lines: 5;
+  }
+
+  .intro-has-save .background-text {
+    lines: 4;
+  }
+
+  .intro-space {
+    flex: 1;
+  }
+
+  .primary-wrap {
+    height: 62px;
+    border-radius: 20px;
+    background-color: #ff8fa3;
+    border-width: 1px;
+    border-color: #ff8fa3;
+  }
+
+  .primary-wrap.compact {
+    height: 56px;
+    margin-top: 10px;
+  }
+
+  .intro-has-save .primary-wrap {
+    height: 58px;
+  }
+
+  .primary-button {
+    width: 100%;
+    height: 100%;
+    border-radius: 20px;
+    border-width: 1px;
+    border-color: #ff9aa6;
+    background: linear-gradient(135deg, #ffc3ac 0%, #ff8fa3 52%, #ee8bc4 100%);
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+  }
+
+  .primary-title {
+    color: #2a1620;
+    font-size: 23px;
+    font-weight: bold;
+  }
+
+  .primary-sub {
+    margin-top: 2px;
+    color: #5b2a39;
+    font-size: 13px;
+  }
+
+  .intro-restart {
+    height: 38px;
+    margin-top: 8px;
+    border-radius: 14px;
+    background-color: #1f1a2a;
+    border-width: 1px;
+    border-color: #3a3048;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .intro-restart-text {
+    color: #d9cbdf;
+    font-size: 15px;
+  }
+
+  .intro-foot {
+    margin-top: 10px;
+    color: #7d7088;
+    font-size: 12px;
+    text-align: center;
+  }
+
+  /* 模式选择 / 角色选择 */
+  .mode-title,
+  .settings-title {
+    margin-top: 8px;
+    color: #fff5f7;
+    font-size: 32px;
+    font-weight: bold;
+    line-height: 40px;
+    lines: 2;
+  }
+
+  .mode-sub,
+  .settings-sub {
+    margin-top: 4px;
+    color: #b7a9c0;
+    font-size: 14px;
+    line-height: 20px;
+    lines: 2;
+  }
+
+  .mode-card {
+    height: 100px;
+    margin-top: 14px;
+    padding: 0 14px;
+    border-radius: 20px;
+    background-color: #221b2d;
+    border-width: 1px;
+    border-color: #3a3048;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .romance-card {
+    background-color: #2a2033;
+    border-color: rgba(255, 143, 163, 0.42);
+  }
+
+  .chase-card {
+    border-color: rgba(159, 134, 255, 0.36);
+  }
+
+  .mode-seal {
+    width: 46px;
+    height: 46px;
+    border-radius: 23px;
+    background-color: #ff8fa3;
+    border-width: 1px;
+    border-color: #ff8fa3;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .seal-violet {
+    background-color: #9f86ff;
+    border-color: #9f86ff;
+  }
+
+  .mode-seal-text {
+    color: #2a1620;
+    font-size: 20px;
+    font-weight: bold;
+  }
+
+  .mode-card-copy {
+    flex: 1;
+    margin-left: 14px;
+    flex-direction: column;
+  }
+
+  .mode-tag {
+    color: #ff9fb0;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1px;
+  }
+
+  .chase-tag {
+    color: #b9a8ff;
+  }
+
+  .mode-card-title {
+    margin-top: 3px;
+    color: #fff5f7;
+    font-size: 22px;
+    font-weight: bold;
+  }
+
+  .mode-card-sub {
+    margin-top: 3px;
+    color: #a99ab3;
+    font-size: 13px;
+  }
+
+  .mode-arrow {
+    margin-left: 8px;
+    color: #ff9fb0;
+    font-size: 26px;
+  }
+
+  .chase-arrow {
+    color: #b9a8ff;
+  }
+
+  .mode-back {
+    height: 50px;
+    margin-top: 12px;
+    border-radius: 18px;
+    background-color: #1f1a2a;
+    border-width: 1px;
+    border-color: #3a3048;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mode-back-text {
+    color: #d9cbdf;
+    font-size: 16px;
+  }
+
+  .target-option {
+    height: 78px;
+    margin-top: 12px;
+    padding: 0 14px;
+    border-radius: 20px;
+    background-color: #221b2d;
+    border-width: 1px;
+    border-color: #3a3048;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .target-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 24px;
+    background-color: #2f2639;
+    border-width: 2px;
+    border-color: #9fb3c8;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .target-avatar-b {
+    border-color: #ffb38a;
+  }
+
+  .target-avatar-c {
+    border-color: #b7a4ff;
+  }
+
+  .target-avatar-text {
+    color: #f3ebf4;
+    font-size: 20px;
+    font-weight: bold;
+  }
+
+  .target-copy {
+    flex: 1;
+    margin-left: 14px;
+    flex-direction: column;
+  }
+
+  .target-name {
+    color: #fff5f7;
+    font-size: 21px;
+    font-weight: bold;
+  }
+
+  .target-desc {
+    margin-top: 3px;
+    color: #a99ab3;
+    font-size: 14px;
+  }
+
+  .target-arrow {
+    margin-left: 8px;
+    color: #7d7088;
+    font-size: 24px;
+  }
+
+  /* 设置 */
+  .setting-card {
+    height: 72px;
+    margin-top: 10px;
+    padding: 0 16px;
+    border-radius: 20px;
+    background-color: #221b2d;
+    border-width: 1px;
+    border-color: #3a3048;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .setting-copy {
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .setting-name {
+    color: #fff5f7;
+    font-size: 20px;
+    font-weight: bold;
+  }
+
+  .setting-desc {
+    margin-top: 3px;
+    color: #a99ab3;
+    font-size: 13px;
+    lines: 2;
+  }
+
+  .setting-control {
+    margin-left: 12px;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .switch {
+    width: 54px;
+    height: 30px;
+    border-radius: 15px;
+    background-color: #2b2336;
+    border-width: 1px;
+    border-color: #463a55;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .switch-on {
+    background-color: #ff8fa3;
+    border-color: #ff8fa3;
+  }
+
+  .switch-knob {
+    width: 24px;
+    height: 24px;
+    margin-left: 3px;
+    border-radius: 12px;
+    background-color: #f6eef6;
+    border-width: 1px;
+    border-color: #f6eef6;
+  }
+
+  .switch-on .switch-knob {
+    margin-left: 25px;
+    animation-name: ecKnobOn;
+    animation-duration: 180ms;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .setting-state-text {
+    margin-top: 4px;
+    color: #8d8097;
+    font-size: 11px;
+  }
+
+  .state-on {
+    color: #ff9fb0;
+  }
+
+  .version-card {
+    height: 46px;
+    margin-top: 10px;
+    padding: 0 16px;
+    border-radius: 16px;
+    background-color: #1a1523;
+    border-width: 1px;
+    border-color: #2c2438;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .version-label {
+    color: #8d8097;
+    font-size: 14px;
+  }
+
+  .version-value {
+    color: #e4d8ea;
+    font-size: 16px;
+    font-weight: bold;
+  }
+
+  .setting-note {
+    margin-top: 10px;
+    color: #8d8097;
+    font-size: 12px;
+    line-height: 18px;
+    lines: 2;
+  }
+
+  /* 对话 */
+  .chat-head {
+    height: 62px;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 23px;
+    background-color: #2c2336;
+    border-width: 2px;
+    border-color: #ff8fa3;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .avatar-cold {
+    border-color: #8e9bb0;
+  }
+
+  .avatar-low {
+    border-color: #b9a9c2;
+  }
+
+  .avatar-text {
+    color: #ffe1e6;
+    font-size: 20px;
+    font-weight: bold;
+  }
+
+  .identity {
+    flex: 1;
+    margin-left: 12px;
+    flex-direction: column;
+  }
+
+  .name {
+    color: #fff5f7;
+    font-size: 20px;
+    font-weight: bold;
+  }
+
+  .state {
+    margin-top: 1px;
+    color: #a99ab3;
+    font-size: 12px;
+    lines: 1;
+  }
+
+  .mood-state {
+    margin-top: 1px;
+    color: #ff9fb0;
+    font-size: 12px;
+    lines: 1;
+  }
+
+  .counter-pill {
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 15px;
+    background-color: #1f1a2a;
+    border-width: 1px;
+    border-color: #3a3048;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .counter {
+    color: #d9cbdf;
+    font-size: 13px;
+  }
+
+  .settings-mini {
+    width: 40px;
+    height: 40px;
+    margin-left: 8px;
+    border-radius: 20px;
+    background-color: #1f1a2a;
+    border-width: 1px;
+    border-color: #3a3048;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .settings-mini-text {
+    color: #e4d8ea;
+    font-size: 15px;
+  }
+
+  .chat-rule {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(255, 143, 163, 0) 0%, rgba(255, 143, 163, 0.55) 50%, rgba(255, 143, 163, 0) 100%);
+  }
+
+  .chat-log {
+    width: 100%;
+    height: 194px;
+  }
+
+  .message-list {
+    flex-direction: column;
+    padding: 10px 0 12px 0;
+  }
+
+  .message-round {
+    flex-direction: column;
+  }
+
+  .you-row {
+    margin-top: 8px;
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+
+  .her-row {
+    margin-top: 8px;
+    flex-direction: row;
+    justify-content: flex-start;
+  }
+
+  .you-bubble {
+    max-width: 310px;
+    padding: 8px 13px;
+    border-radius: 16px;
+    background-color: #ff8fa3;
+    border-width: 1px;
+    border-color: #ff8fa3;
+    flex-direction: column;
+  }
+
+  .you-label {
+    color: #7a3544;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1px;
+  }
+
+  .you-text {
+    margin-top: 2px;
+    color: #2a1620;
+    font-size: 17px;
+    font-weight: bold;
+    line-height: 23px;
+    lines: 2;
+  }
+
+  .her-bubble {
+    max-width: 356px;
+    padding: 12px 14px;
+    border-radius: 18px;
+    background-color: #1f1a2a;
+    border-width: 1px;
+    border-color: rgba(255, 143, 163, 0.3);
+    flex-direction: column;
+  }
+
+  .her-label {
+    color: #ff9fb0;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1px;
+  }
+
+  .her-text {
+    margin-top: 4px;
+    color: #f3ebf4;
+    font-size: 17px;
+    line-height: 24px;
+    lines: 4;
+  }
+
+  .character-voice-label,
+  .tone-label,
+  .memory-label,
+  .transition-label {
+    margin-top: 8px;
+    padding-top: 7px;
+    border-top-width: 1px;
+    border-top-color: #332a40;
+    color: #8d8097;
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+
+  .character-voice-text,
+  .tone-text,
+  .memory-text,
+  .transition-text {
+    margin-top: 2px;
+    color: #d9cbdf;
+    font-size: 14px;
+    line-height: 20px;
+    lines: 3;
+  }
+
+  .character-voice-text {
+    color: #e3cfd8;
+  }
+
+  .tone-cold {
+    color: #a9b6c9;
+  }
+
+  .tone-low {
+    color: #c7b8ce;
+  }
+
+  .tone-high {
+    color: #ff9fb0;
+  }
+
+  .transition-text {
+    color: #ff9fb0;
+  }
+
+  .loading-card {
+    height: 104px;
+    border-radius: 18px;
+    background-color: #1f1a2a;
+    border-width: 1px;
+    border-color: #3a3048;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    animation-name: ecRiseIn;
+    animation-duration: 240ms;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .loading-dots {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .loading-dot {
+    width: 6px;
+    height: 6px;
+    margin: 0 3px;
+    border-radius: 3px;
+    background-color: #ff8fa3;
+    border-width: 1px;
+    border-color: #ff8fa3;
+    animation-name: ecDotChase;
+    animation-duration: 1040ms;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+
+  .loading-dot-dim {
+    opacity: 0.18;
+    animation-delay: 130ms;
+  }
+
+  .loading-dot-dim2 {
+    opacity: 0.18;
+    animation-delay: 260ms;
+  }
+
+  .loading-title {
+    margin-top: 10px;
+    color: #f3ebf4;
+    font-size: 19px;
+  }
+
+  .loading-sub {
+    margin-top: 4px;
+    color: #a99ab3;
+    font-size: 13px;
+  }
+
+  .day-complete {
+    padding: 12px 16px 14px 16px;
+    border-radius: 20px;
+    background-color: #1f1a2a;
+    border-width: 1px;
+    border-color: #3a3048;
+    align-items: center;
+    flex-direction: column;
+    animation-name: ecRiseIn;
+    animation-duration: 280ms;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .day-complete .primary-wrap {
+    width: 100%;
+  }
+
+  .day-complete-rule {
+    width: 40px;
+    height: 3px;
+    border-radius: 2px;
+    background-color: #ff8fa3;
+    border-width: 1px;
+    border-color: #ff8fa3;
+  }
+
+  .day-complete-title {
+    margin-top: 8px;
+    color: #fff5f7;
+    font-size: 19px;
+    font-weight: bold;
+    line-height: 26px;
+    text-align: center;
+    lines: 2;
+  }
+
+  .affection-summary {
+    margin-top: 4px;
+    color: #ff9fb0;
+    font-size: 14px;
+    line-height: 20px;
+    text-align: center;
+    lines: 2;
+  }
+
+  .action-list {
+    flex-direction: column;
+  }
+
+  .action-choice {
+    height: 58px;
+    margin-top: 8px;
+    padding: 0 14px 0 12px;
+    border-radius: 18px;
+    background-color: #221b2d;
+    border-width: 1px;
+    border-color: #3a3048;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .action-choice-pressed {
+    background-color: #35283a;
+    border-color: #ff8fa3;
+  }
+
+  .action-key {
+    width: 34px;
+    height: 34px;
+    border-radius: 17px;
+    background-color: #2f2639;
+    border-width: 1px;
+    border-color: #463a55;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .action-choice-pressed .action-key {
+    background-color: #ff8fa3;
+    border-color: #ff8fa3;
+  }
+
+  .action-key-text {
+    color: #ff9fb0;
+    font-size: 15px;
+    font-weight: bold;
+  }
+
+  .action-choice-pressed .action-key-text {
+    color: #2a1620;
+  }
+
+  .action-copy {
+    flex: 1;
+    margin-left: 12px;
+    flex-direction: column;
+  }
+
+  .action-tag {
+    color: #8d8097;
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+
+  .action-text {
+    margin-top: 1px;
+    color: #f6eef6;
+    font-size: 18px;
+    lines: 1;
+  }
+
+  /* 场景主题：只换强调色，不改结构 */
+
+  .chat-theme-park .her-bubble {
+    border-color: rgba(152, 214, 168, 0.3);
+  }
+
+  .chat-theme-cafe .her-bubble {
+    border-color: rgba(217, 173, 122, 0.3);
+  }
+
+  .chat-theme-cinema .her-bubble {
+    border-color: rgba(181, 156, 255, 0.3);
+  }
+
+  .chat-theme-seaside .her-bubble {
+    border-color: rgba(120, 204, 232, 0.3);
+  }
+
+  .chat-theme-market .her-bubble {
+    border-color: rgba(240, 173, 104, 0.3);
+  }
+
+  .chat-theme-bookstore .her-bubble {
+    border-color: rgba(213, 186, 131, 0.3);
+  }
+
+  .chat-theme-busstop .her-bubble {
+    border-color: rgba(159, 179, 200, 0.3);
+  }
+
+  .chat-theme-mall .her-bubble {
+    border-color: rgba(255, 157, 177, 0.3);
+  }
+
+  .chat-theme-home .her-bubble {
+    border-color: rgba(255, 156, 156, 0.3);
+  }
+
+  .chat-theme-riverside .her-bubble {
+    border-color: rgba(135, 181, 232, 0.3);
+  }
+
+  .chat-theme-hotel .her-bubble {
+    border-color: rgba(187, 145, 255, 0.3);
+  }
+
+  .chat-theme-park .her-label,
+  .chat-theme-park .transition-text,
+  .chat-theme-park .mood-state,
+  .chat-theme-park .tone-high,
+  .chat-theme-park .affection-summary,
+  .chat-theme-park .action-key-text {
+    color: #a8ddb7;
+  }
+
+  .chat-theme-cafe .her-label,
+  .chat-theme-cafe .transition-text,
+  .chat-theme-cafe .mood-state,
+  .chat-theme-cafe .tone-high,
+  .chat-theme-cafe .affection-summary,
+  .chat-theme-cafe .action-key-text {
+    color: #e6c49c;
+  }
+
+  .chat-theme-cinema .her-label,
+  .chat-theme-cinema .transition-text,
+  .chat-theme-cinema .mood-state,
+  .chat-theme-cinema .tone-high,
+  .chat-theme-cinema .affection-summary,
+  .chat-theme-cinema .action-key-text {
+    color: #c8b8ff;
+  }
+
+  .chat-theme-seaside .her-label,
+  .chat-theme-seaside .transition-text,
+  .chat-theme-seaside .mood-state,
+  .chat-theme-seaside .tone-high,
+  .chat-theme-seaside .affection-summary,
+  .chat-theme-seaside .action-key-text {
+    color: #9bddf1;
+  }
+
+  .chat-theme-market .her-label,
+  .chat-theme-market .transition-text,
+  .chat-theme-market .mood-state,
+  .chat-theme-market .tone-high,
+  .chat-theme-market .affection-summary,
+  .chat-theme-market .action-key-text {
+    color: #f4c18a;
+  }
+
+  .chat-theme-bookstore .her-label,
+  .chat-theme-bookstore .transition-text,
+  .chat-theme-bookstore .mood-state,
+  .chat-theme-bookstore .tone-high,
+  .chat-theme-bookstore .affection-summary,
+  .chat-theme-bookstore .action-key-text {
+    color: #e3cda1;
+  }
+
+  .chat-theme-busstop .her-label,
+  .chat-theme-busstop .transition-text,
+  .chat-theme-busstop .mood-state,
+  .chat-theme-busstop .tone-high,
+  .chat-theme-busstop .affection-summary,
+  .chat-theme-busstop .action-key-text {
+    color: #b9c9da;
+  }
+
+  .chat-theme-mall .her-label,
+  .chat-theme-mall .transition-text,
+  .chat-theme-mall .mood-state,
+  .chat-theme-mall .tone-high,
+  .chat-theme-mall .affection-summary,
+  .chat-theme-mall .action-key-text {
+    color: #ffb8c7;
+  }
+
+  .chat-theme-home .her-label,
+  .chat-theme-home .transition-text,
+  .chat-theme-home .mood-state,
+  .chat-theme-home .tone-high,
+  .chat-theme-home .affection-summary,
+  .chat-theme-home .action-key-text {
+    color: #ffb5b5;
+  }
+
+  .chat-theme-riverside .her-label,
+  .chat-theme-riverside .transition-text,
+  .chat-theme-riverside .mood-state,
+  .chat-theme-riverside .tone-high,
+  .chat-theme-riverside .affection-summary,
+  .chat-theme-riverside .action-key-text {
+    color: #a8cdf3;
+  }
+
+  .chat-theme-hotel .her-label,
+  .chat-theme-hotel .transition-text,
+  .chat-theme-hotel .mood-state,
+  .chat-theme-hotel .tone-high,
+  .chat-theme-hotel .affection-summary,
+  .chat-theme-hotel .action-key-text {
+    color: #cfb2ff;
+  }
+
+  .chat-theme-park .avatar-high,
+  .chat-theme-park .action-choice-pressed {
+    border-color: #98d6a8;
+  }
+
+  .chat-theme-cafe .avatar-high,
+  .chat-theme-cafe .action-choice-pressed {
+    border-color: #d9ad7a;
+  }
+
+  .chat-theme-cinema .avatar-high,
+  .chat-theme-cinema .action-choice-pressed {
+    border-color: #b59cff;
+  }
+
+  .chat-theme-seaside .avatar-high,
+  .chat-theme-seaside .action-choice-pressed {
+    border-color: #78cce8;
+  }
+
+  .chat-theme-market .avatar-high,
+  .chat-theme-market .action-choice-pressed {
+    border-color: #f0ad68;
+  }
+
+  .chat-theme-bookstore .avatar-high,
+  .chat-theme-bookstore .action-choice-pressed {
+    border-color: #d5ba83;
+  }
+
+  .chat-theme-busstop .avatar-high,
+  .chat-theme-busstop .action-choice-pressed {
+    border-color: #9fb3c8;
+  }
+
+  .chat-theme-mall .avatar-high,
+  .chat-theme-mall .action-choice-pressed {
+    border-color: #ff9db1;
+  }
+
+  .chat-theme-home .avatar-high,
+  .chat-theme-home .action-choice-pressed {
+    border-color: #ff9c9c;
+  }
+
+  .chat-theme-riverside .avatar-high,
+  .chat-theme-riverside .action-choice-pressed {
+    border-color: #87b5e8;
+  }
+
+  .chat-theme-hotel .avatar-high,
+  .chat-theme-hotel .action-choice-pressed {
+    border-color: #bb91ff;
+  }
+
+  .chat-theme-park .chat-rule {
+    background: linear-gradient(90deg, rgba(152, 214, 168, 0) 0%, rgba(152, 214, 168, 0.55) 50%, rgba(152, 214, 168, 0) 100%);
+  }
+
+  .chat-theme-cafe .chat-rule {
+    background: linear-gradient(90deg, rgba(217, 173, 122, 0) 0%, rgba(217, 173, 122, 0.55) 50%, rgba(217, 173, 122, 0) 100%);
+  }
+
+  .chat-theme-cinema .chat-rule {
+    background: linear-gradient(90deg, rgba(181, 156, 255, 0) 0%, rgba(181, 156, 255, 0.55) 50%, rgba(181, 156, 255, 0) 100%);
+  }
+
+  .chat-theme-seaside .chat-rule {
+    background: linear-gradient(90deg, rgba(120, 204, 232, 0) 0%, rgba(120, 204, 232, 0.55) 50%, rgba(120, 204, 232, 0) 100%);
+  }
+
+  .chat-theme-market .chat-rule {
+    background: linear-gradient(90deg, rgba(240, 173, 104, 0) 0%, rgba(240, 173, 104, 0.55) 50%, rgba(240, 173, 104, 0) 100%);
+  }
+
+  .chat-theme-bookstore .chat-rule {
+    background: linear-gradient(90deg, rgba(213, 186, 131, 0) 0%, rgba(213, 186, 131, 0.55) 50%, rgba(213, 186, 131, 0) 100%);
+  }
+
+  .chat-theme-busstop .chat-rule {
+    background: linear-gradient(90deg, rgba(159, 179, 200, 0) 0%, rgba(159, 179, 200, 0.55) 50%, rgba(159, 179, 200, 0) 100%);
+  }
+
+  .chat-theme-mall .chat-rule {
+    background: linear-gradient(90deg, rgba(255, 157, 177, 0) 0%, rgba(255, 157, 177, 0.55) 50%, rgba(255, 157, 177, 0) 100%);
+  }
+
+  .chat-theme-home .chat-rule {
+    background: linear-gradient(90deg, rgba(255, 156, 156, 0) 0%, rgba(255, 156, 156, 0.55) 50%, rgba(255, 156, 156, 0) 100%);
+  }
+
+  .chat-theme-riverside .chat-rule {
+    background: linear-gradient(90deg, rgba(135, 181, 232, 0) 0%, rgba(135, 181, 232, 0.55) 50%, rgba(135, 181, 232, 0) 100%);
+  }
+
+  .chat-theme-hotel .chat-rule {
+    background: linear-gradient(90deg, rgba(187, 145, 255, 0) 0%, rgba(187, 145, 255, 0.55) 50%, rgba(187, 145, 255, 0) 100%);
+  }
+
+  .chat-theme-park .day-complete-rule,
+  .chat-theme-park .loading-dot {
+    background-color: #98d6a8;
+    border-color: #98d6a8;
+  }
+
+  .chat-theme-cafe .day-complete-rule,
+  .chat-theme-cafe .loading-dot {
+    background-color: #d9ad7a;
+    border-color: #d9ad7a;
+  }
+
+  .chat-theme-cinema .day-complete-rule,
+  .chat-theme-cinema .loading-dot {
+    background-color: #b59cff;
+    border-color: #b59cff;
+  }
+
+  .chat-theme-seaside .day-complete-rule,
+  .chat-theme-seaside .loading-dot {
+    background-color: #78cce8;
+    border-color: #78cce8;
+  }
+
+  .chat-theme-market .day-complete-rule,
+  .chat-theme-market .loading-dot {
+    background-color: #f0ad68;
+    border-color: #f0ad68;
+  }
+
+  .chat-theme-bookstore .day-complete-rule,
+  .chat-theme-bookstore .loading-dot {
+    background-color: #d5ba83;
+    border-color: #d5ba83;
+  }
+
+  .chat-theme-busstop .day-complete-rule,
+  .chat-theme-busstop .loading-dot {
+    background-color: #9fb3c8;
+    border-color: #9fb3c8;
+  }
+
+  .chat-theme-mall .day-complete-rule,
+  .chat-theme-mall .loading-dot {
+    background-color: #ff9db1;
+    border-color: #ff9db1;
+  }
+
+  .chat-theme-home .day-complete-rule,
+  .chat-theme-home .loading-dot {
+    background-color: #ff9c9c;
+    border-color: #ff9c9c;
+  }
+
+  .chat-theme-riverside .day-complete-rule,
+  .chat-theme-riverside .loading-dot {
+    background-color: #87b5e8;
+    border-color: #87b5e8;
+  }
+
+  .chat-theme-hotel .day-complete-rule,
+  .chat-theme-hotel .loading-dot {
+    background-color: #bb91ff;
+    border-color: #bb91ff;
+  }
+
+  /* 动效（v146）
+     规则：只动 opacity 与 transform；时长 180–440ms，全部只播 1 次（只有加载点在加载期间循环）。
+     不设 opacity: 0 的基础态，也不靠 animation-delay 藏内容（加载点除外），
+     所以即使动画没有生效，文字和按钮也照样可见。 */
+
+  .nav-in {
+    animation-name: ecViewIn;
+    animation-duration: 300ms;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .nav-fwd {
+    animation-name: ecViewFwd;
+    animation-duration: 280ms;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .nav-back {
+    animation-name: ecViewBack;
+    animation-duration: 280ms;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .intro .title {
+    animation-name: ecRiseIn;
+    animation-duration: 260ms;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .intro .tagline {
+    animation-name: ecRiseHold;
+    animation-duration: 300ms;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .intro .background-card {
+    animation-name: ecRiseHold;
+    animation-duration: 420ms;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .bubble-you-a {
+    animation-name: ecBubbleYouA;
+    animation-duration: 220ms;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .bubble-you-b {
+    animation-name: ecBubbleYouB;
+    animation-duration: 220ms;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .bubble-her-a {
+    animation-name: ecBubbleHerA;
+    animation-duration: 380ms;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .bubble-her-b {
+    animation-name: ecBubbleHerB;
+    animation-duration: 380ms;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .cards-a .action-choice {
+    animation-name: ecCardRiseA;
+    animation-duration: 240ms;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .cards-b .action-choice {
+    animation-name: ecCardRiseB;
+    animation-duration: 240ms;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes ecViewIn {
+    0% {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes ecViewFwd {
+    0% {
+      opacity: 0;
+      transform: translateX(26px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes ecViewBack {
+    0% {
+      opacity: 0;
+      transform: translateX(-26px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes ecRiseIn {
+    0% {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* 前 30% 保持不可见，用来代替 animation-delay 做错峰 */
+  @keyframes ecRiseHold {
+    0% {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    30% {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes ecBubbleYouA {
+    0% {
+      opacity: 0;
+      transform: translateX(16px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes ecBubbleYouB {
+    0% {
+      opacity: 0;
+      transform: translateX(16px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  /* 她的回应比你的行动晚约 70ms 出现 */
+  @keyframes ecBubbleHerA {
+    0% {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    18% {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes ecBubbleHerB {
+    0% {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    18% {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes ecCardRiseA {
+    0% {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes ecCardRiseB {
+    0% {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes ecKnobOn {
+    0% {
+      transform: translateX(-22px);
+    }
+    100% {
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes ecDotChase {
+    0% {
+      opacity: 0.18;
+      transform: scaleX(0.72) scaleY(0.72);
+    }
+    18% {
+      opacity: 1;
+      transform: scaleX(1.28) scaleY(1.28);
+    }
+    36% {
+      opacity: 0.38;
+      transform: scaleX(0.9) scaleY(0.9);
+    }
+    100% {
+      opacity: 0.18;
+      transform: scaleX(0.72) scaleY(0.72);
+    }
+  }
+</style>
+
+<script>
+  import STORY from '../../data/story_meta.js'
+  let appContext = null
+  let persistentStorage = null
+  // v146 动效：A/B 两套同名关键帧交替挂类，保证被复用的节点也能重新播放入场动画。
+  let BUBBLE_FLIP = false
+  let CARDS_FLIP = false
+  let displayControl = null
+  let fileControl = null
+  try {
+    appContext = require('@blueos.app.context')
+  } catch (error) {
+    appContext = null
+  }
+  try {
+    persistentStorage = require('@blueos.storage.storage')
+  } catch (error) {
+    persistentStorage = null
+  }
+  try {
+    displayControl = require('@blueos.hardware.display.brightness')
+  } catch (error) {
+    displayControl = null
+  }
+  try {
+    fileControl = require('@blueos.storage.file')
+  } catch (error) {
+    fileControl = null
+  }
+
+  const BACKGROUND = '你认识一个很在意的人，已经三个月。今晚一起加班后，你们在便利店门口遇到大雨。TA站在你旁边，手里只有一杯热咖啡。'
+  const SAVE_KEY = 'evening_chat_save_v1'
+  const SETTINGS_KEY = 'evening_chat_settings_v1'
+  const FALLBACK_VERSION = '1.8.6'
+  const LEGACY_LOAD_TRANSFER_KEY = 'evening_chat_load_transfer_v1'
+  const LEGACY_SCENE_TRANSFER_KEY = 'evening_chat_scene_transfer_v1'
+  const LEGACY_REACTION_TRANSFER_KEY = 'evening_chat_reaction_cache_v1'
+  const LEGACY_LOAD_TRANSFER_V2_KEY = 'evening_chat_load_transfer_v2'
+  const LEGACY_SCENE_RAW_KEY = 'evening_chat_scene_raw_v2'
+  const LEGACY_REACTION_RAW_KEY = 'evening_chat_reaction_raw_v2'
+  const LEGACY_STORY_RAW_KEY = 'evening_chat_story_raw_v2'
+  const LEGACY_CONTEXT_RAW_KEY = 'evening_chat_context_raw_v2'
+  const LEGACY_CHARACTER_RAW_KEY = 'evening_chat_character_raw_v3'
+  const LEGACY_LOAD_ERROR_KEY = 'evening_chat_load_error_v2'
+  // v148：遗留键清理从“启动时 / 切换安全模式时”挪到“进入模式选择 1 秒后”，
+  // 且打开设置或切换安全模式会取消；遗留键只是旧版本留下的无用缓存，不清理不影响任何功能。
+  const LEGACY_STORAGE_KEYS = [
+    LEGACY_SCENE_TRANSFER_KEY,
+    LEGACY_REACTION_TRANSFER_KEY,
+    LEGACY_LOAD_TRANSFER_KEY,
+    LEGACY_LOAD_TRANSFER_V2_KEY,
+    LEGACY_SCENE_RAW_KEY,
+    LEGACY_REACTION_RAW_KEY,
+    LEGACY_STORY_RAW_KEY,
+    LEGACY_CONTEXT_RAW_KEY,
+    LEGACY_CHARACTER_RAW_KEY,
+    LEGACY_LOAD_ERROR_KEY
+  ]
+  const LEGACY_CLEANUP_DELAY_MS = 1000
+  const LOAD_TIMEOUT_MS = 8000
+  const SAVE_VERSION = 1
+  const CHAT_HISTORY_LIMIT = 8
+  const SAFE_ACTIONS = [
+    'a01', 'a02', 'a03', 'a04', 'a05', 'a06',
+    'a09', 'a11', 'a12', 'a14', 'a15', 'a18',
+    'a21', 'a24', 'a27', 'a29'
+  ]
+  const ALL_MAIN_ACTIONS = STORY.actions.map(function (action) {
+    return action.id
+  })
+  const CALM_ACTIONS = ['a04', 'a12', 'a15', 'a27']
+  const REPAIR_ACTIONS = ['a04', 'a12', 'a15']
+  const OPEN_ACTIONS = ['a17', 'a18', 'a21', 'a22', 'a23', 'a24', 'a25', 'a29']
+  const ADVANCE_BY_BAND = {
+    high: ['a17', 'a18', 'a21', 'a22', 'a23', 'a24', 'a29'],
+    low: ['a05', 'a11', 'a18', 'a29'],
+    cold: ['a18', 'a29']
+  }
+  const SCENE_ACTION_POOLS = {
+    park: ['a01', 'a02', 'a03', 'a06', 'a09', 'a18'],
+    cafe: ['a02', 'a04', 'a05', 'a09', 'a14', 'a18'],
+    cinema: ['a06', 'a09', 'a11', 'a12', 'a27'],
+    seaside: ['a01', 'a02', 'a03', 'a09', 'a11'],
+    market: ['a02', 'a05', 'a09', 'a10', 'a17'],
+    bookstore: ['a03', 'a04', 'a11', 'a12', 'a18'],
+    busstop: ['a01', 'a04', 'a06', 'a14', 'a15', 'a29'],
+    mall: ['a05', 'a09', 'a10', 'a14', 'a17'],
+    home: ['a02', 'a05', 'a11', 'a12', 'a15', 'a17'],
+    riverside: ['a01', 'a02', 'a03', 'a06', 'a09', 'a27']
+  }
+  const CALL_OPTIONS = ['a04', 'a05', 'a12', 'a18', 'a22', 'a23', 'a24', 'a27', 'a29', 'a30']
+  const CALL_CALM_ACTIONS = ['a04', 'a12', 'a27']
+  const CALL_WARM_ACTIONS = ['a05', 'a18']
+  const CALL_ADVANCE_BY_BAND = {
+    high: ['a22', 'a23', 'a24', 'a29'],
+    low: ['a18', 'a24', 'a29'],
+    cold: ['a18', 'a29']
+  }
+  const HOTEL_BATH_POOL = ['h01', 'h02', 'h03', 'h04', 'h05', 'h06', 'h07', 'h08', 'h09']
+  const HOTEL_MOVIE_POOL = ['h22', 'h23', 'h24', 'h25', 'h26', 'h27', 'h28', 'h29', 'h30']
+  const HOTEL_INTIMACY_POOL = ['h10', 'h11', 'h12', 'h13', 'h14', 'h15', 'h16', 'h17', 'h18', 'h19', 'h20']
+  const HOTEL_FINAL_POOL = ['h21', 'h29', 'h30']
+  const HOTEL_BATH_GROUPS = [
+    ['h06', 'h09'],
+    ['h01', 'h02', 'h07'],
+    ['h03', 'h04', 'h05', 'h08']
+  ]
+  const HOTEL_MOVIE_GROUPS = [
+    ['h23', 'h27', 'h29'],
+    ['h22', 'h25'],
+    ['h24', 'h26', 'h28']
+  ]
+  const HOTEL_INTIMACY_GROUPS = [
+    ['h16', 'h17', 'h19', 'h20'],
+    ['h11', 'h18'],
+    ['h10', 'h12', 'h13', 'h14', 'h15']
+  ]
+  const ACTION_BY_ID = {}
+  const HOTEL_ACTION_BY_ID = {}
+  const MEMORY_CALLBACKS = {
+    relationship: [
+      '她显然还记得上次你认真表达过心意，这一次回应得比之前坦然。',
+      '上次谈过心意之后，她这次没再刻意躲开你的目光。',
+      '她记得你当时认真说过的话，语气也跟着柔和下来。'
+    ],
+    future: [
+      '她还记得你上次聊过的以后，于是顺着这个话题多说了几句。',
+      '上次那些关于以后的设想，让她这次回答得更具体。'
+    ],
+    intimate: [
+      '上次那次靠近之后，她这次没有下意识退开。',
+      '她想起之前那次自然的亲密动作，神情也跟着放松下来。'
+    ],
+    closing: [
+      '她记得上次分开时的约定，这次主动提起了下一次见面。',
+      '上次那句明天见，让她这次很自然地接住了你的话。'
+    ],
+    calm: [
+      '她记得你上次把话听完才回答，这次也更愿意慢慢说。',
+      '上次安静的陪伴没有被她忘记，她这次主动靠近了一点。'
+    ],
+    daily: [
+      '她提起上次一起走过的那段路，语气很自然。',
+      '上次见面留下的好心情，让她这次一开始就放松不少。'
+    ],
+    negative: [
+      '她显然还记得上次你有些冒失，动作里还留着一点谨慎。',
+      '上次那点不愉快并没有完全过去，她这次回答得更慢。'
+    ]
+  }
+  const CHARACTER_PROFILES = {
+    林知夏: ['a02', 'a03', 'a12', 'a15', 'a18', 'a21', 'a22', 'a24', 'a25', 'a29'],
+    苏遥: ['a01', 'a03', 'a04', 'a06', 'a11', 'a12', 'a15', 'a24', 'a27', 'a29'],
+    江晚: ['a05', 'a08', 'a09', 'a11', 'a18', 'a21', 'a22', 'a23', 'a29'],
+    顾晴: ['a02', 'a05', 'a09', 'a12', 'a14', 'a15', 'a17', 'a18', 'a22', 'a24']
+  }
+  const CHARACTER_VOICES = {
+    林知夏: [
+      '她说话时语气很稳，偶尔会停下来等你的反应。',
+      '她的回答不绕弯，却把情绪藏在很轻的尾音里。',
+      '她像是把平时没说出口的话，借着今晚慢慢告诉你。',
+      '她没有急着追问，只用眼神确认你有没有听懂。'
+    ],
+    苏遥: [
+      '她停顿了一下才回答，声音比刚才更轻。',
+      '她把目光移开一瞬，又重新落回你身上。',
+      '她没有说很多，语气里却留着认真。',
+      '她回答得很慢，像是在斟酌每一个字。'
+    ],
+    江晚: [
+      '她笑了一声，回答得干脆，连停顿都很少。',
+      '她故意把话说得轻松，目光却一直没躲开。',
+      '她挑起眉，接话的速度比刚才更快。',
+      '她把情绪直接摆在脸上，不打算让你猜。'
+    ],
+    顾晴: [
+      '她先笑了笑，语气温和，却把自己的想法说得很清楚。',
+      '她习惯先照顾你的感受，再慢慢说出答案。',
+      '她回答时声音很柔，落在最后几个字上却很认真。',
+      '她留意到你话里的停顿，于是把语速放得更慢。'
+    ]
+  }
+// ===== v142 文件数据层（千恋万花思路）=====
+  // 运行数据全部在 common/data 下按 20-30KB 拆成纯 JSON，用 @blueos.storage.file 的
+  // readText 异步按需读取；不再在 JS 里做 LZ 解压，也不再用 Loader 页往 storage 搬运大字符串。
+  const DATA_ROOT = 'common/data/'
+  const FILE_READ_TIMEOUT_MS = 2500
+  const PREFETCH_INITIAL_DELAY_MS = 60
+  const PREFETCH_STEP_GAP_MS = 35
+  // v143 自适应背压：读取越慢，预取间隔越大；有用户级读取时预取直接让路。
+  const PREFETCH_MAX_GAP_MS = 240
+  const PREFETCH_BACKPRESSURE_RETRY_MS = 90
+  const PREFETCH_SLOW_READ_MS = 90
+  // 缓存文件数软上限：超过就把场景 pools 修剪回“当前可选行动”，防止常驻内存无限增长。
+  const CACHE_SOFT_FILE_LIMIT = 64
+  // v150：真机保守策略——每一轮（每次点击后重新排预取队列）最多只预取这么多个文件，
+  // 优先当前必用的 pools/反应池；剩下的语气分块、mood、整场景余量留到点击时高优先级按需读。
+  const PREFETCH_MAX_FILES_PER_ROUND = 6
+
+  let DATA_INDEX = null
+  let DATA_INDEX_LOADING = false
+  let DATA_INDEX_WAITERS = []
+  let JSON_CACHE = Object.create(null)
+  let JSON_PENDING = Object.create(null)
+  let FILE_TEXT_PENDING = Object.create(null)
+  // 手表存储带宽很窄：所有 readText 请求串行排队，单次只读一个文件，避免并发 I/O 叠加卡顿。
+  const FILE_READ_QUEUE = []
+  let FILE_READ_BUSY = false
+  let FILE_READ_ACTIVE_OWNER = null
+  let FILE_READ_ACTIVE_RELEASE = null
+  let HIGH_READ_PENDING = 0
+  let PREFETCH_SUSPENDED = false
+  let PREFETCH_GAP_MS = PREFETCH_STEP_GAP_MS
+  let READ_AVG_MS = 0
+  // '': 尚未探测；'plain': common/data/... 可用；'slash': /common/data/... 可用。
+  // 一旦成功过一次就固定首选路径，避免每个文件都白白失败一次再回退。
+  let DATA_URI_STYLE = ''
+  let STORY_DATA = null
+  let STORY_LOADING = false
+  let STORY_WAITERS = []
+  let CURRENT_SCENE = null
+  let HOTEL_DATA = null
+  let STATIC_CHARACTER_DATA = {}
+  const TONE_KEYS = ['cold', 'low', 'high']
+  let TONE_POOL_SOURCE = null
+  let TONE_POOL_MAPS = null
+  // v150：语气分块缓存抖动修复——记住最近保留过的 band（最多 2 个）与上一轮的反应池文件，
+  // 避免 band/选项来回切换时同一文件被反复删掉又重读重解析。
+  let TONE_BAND_MRU = []
+  let REACTION_KEEP_URIS = []
+  let PREFETCH_TIMER = null
+  let PREFETCH_QUEUE = []
+  let PREFETCH_SESSION = 0
+  let LOAD_TOKEN = 0
+  // v145：语气池按“选中的全局索引”只读一个分块；pending 状态放模块变量，不污染页面实例字段/存档快照。
+  let PENDING_TONE_PICK = null
+  let ACTION_PICK_TOKEN = 0
+  // v148：安全模式“零卡顿通道”。启动 → 设置 → 切换安全模式这条路上，
+  // 不允许有任何文件读取、JSON 解析、预取定时器或存储批量清理在跑。
+  // 会话号用来让已经在途的异步回调直接作废，而不是等它们跑完。
+  let DATA_INDEX_SESSION = 0
+  let STORY_SESSION = 0
+  let STORY_PREFETCH_ONLY = false
+  let LEGACY_CLEANUP_TIMER = null
+
+  function hasOwnValue(object, key) {
+    return !!object && Object.prototype.hasOwnProperty.call(object, key)
+  }
+
+  function randomLine(source) {
+    const lines = Array.isArray(source) ? source : String(source).split('\n')
+    return lines[Math.floor(Math.random() * lines.length)]
+  }
+
+  // 按 usedToneKeys 引用失效重建数字池映射；引用不变时命中缓存（同一天内只 push 不重建）。
+  function ensureTonePoolMaps(keys) {
+    if (!TONE_POOL_MAPS || TONE_POOL_SOURCE !== keys) {
+      TONE_POOL_SOURCE = keys
+      TONE_POOL_MAPS = Object.create(null)
+      for (let i = 0; i < keys.length; i++) {
+        const key = keys[i]
+        const end = key.lastIndexOf(':')
+        if (end <= 0) continue
+        const suffix = key.slice(end + 1)
+        const candidate = Number(suffix)
+        if (!suffix || String(candidate) !== suffix || candidate < 0) continue
+        const id = key.slice(0, end)
+        const pool = TONE_POOL_MAPS[id] || (TONE_POOL_MAPS[id] = Object.create(null))
+        pool[candidate] = 1
+      }
+    }
+    return TONE_POOL_MAPS
+  }
+
+  function tonePoolMap(keys, poolId) {
+    const maps = ensureTonePoolMaps(keys)
+    return maps[poolId] || (maps[poolId] = Object.create(null))
+  }
+
+  function globalRoot() {
+    if (typeof global !== 'undefined') return global
+    return {}
+  }
+
+  function activeCharacterName(name) {
+    return name || globalRoot().__EVENING_ACTIVE_CHARACTER__ || '林知夏'
+  }
+
+  function enqueueFileRead(owner, task) {
+    const item = { owner: owner, task: task }
+    if (owner.priority === 'low') {
+      FILE_READ_QUEUE.push(item)
+    } else {
+      // 用户级读取插到所有预取之前，但保持用户级请求自身的先后顺序。
+      let insertAt = FILE_READ_QUEUE.length
+      for (let i = 0; i < FILE_READ_QUEUE.length; i += 1) {
+        if (FILE_READ_QUEUE[i].owner.priority === 'low') {
+          insertAt = i
+          break
+        }
+      }
+      FILE_READ_QUEUE.splice(insertAt, 0, item)
+    }
+    drainFileReadQueue()
+  }
+
+  function drainFileReadQueue() {
+    if (FILE_READ_BUSY || !FILE_READ_QUEUE.length) return
+    FILE_READ_BUSY = true
+    const item = FILE_READ_QUEUE.shift()
+    let released = false
+    function release() {
+      if (released) return
+      released = true
+      if (FILE_READ_ACTIVE_RELEASE === release) {
+        FILE_READ_ACTIVE_RELEASE = null
+        FILE_READ_ACTIVE_OWNER = null
+      }
+      FILE_READ_BUSY = false
+      drainFileReadQueue()
+    }
+    FILE_READ_ACTIVE_OWNER = item.owner
+    FILE_READ_ACTIVE_RELEASE = release
+    try {
+      item.task(release)
+    } catch (error) {
+      release()
+    }
+  }
+
+  function readDataText(uri, callback, priority) {
+    if (!fileControl || typeof fileControl.readText !== 'function') {
+      callback('')
+      return
+    }
+    const level = priority === 'low' ? 'low' : 'high'
+    let waiters = FILE_TEXT_PENDING[uri]
+    if (waiters) {
+      // 同一文件若先被预取发起、后被用户点击需要，提升优先级，让后续读取走快车道。
+      if (level === 'high' && waiters.owner) waiters.owner.priority = 'high'
+      waiters.push(callback)
+      return
+    }
+    waiters = [callback]
+    FILE_TEXT_PENDING[uri] = waiters
+    const owner = { uri: uri, settled: false, priority: level }
+    waiters.owner = owner
+    // v148：低优先级（预取）读取可以被立刻取消：不解析、不回调、不占存储通道。
+    owner.cancel = function () { finish('', false) }
+    if (level === 'high') HIGH_READ_PENDING += 1
+    let settled = false
+    let guard = null
+    function finish(text, ok) {
+      if (settled) return
+      settled = true
+      owner.settled = true
+      if (level === 'high') HIGH_READ_PENDING = Math.max(0, HIGH_READ_PENDING - 1)
+      if (guard !== null) {
+        clearTimeout(guard)
+        guard = null
+      }
+      if (FILE_READ_ACTIVE_OWNER === owner && FILE_READ_ACTIVE_RELEASE) {
+        FILE_READ_ACTIVE_RELEASE()
+      }
+      const list = FILE_TEXT_PENDING[uri] || []
+      delete FILE_TEXT_PENDING[uri]
+      let value = ok && typeof text === 'string' ? text : ''
+      if (value && value.charCodeAt(0) === 65279) value = value.slice(1)
+      for (let i = 0; i < list.length; i += 1) {
+        try {
+          list[i](value)
+        } catch (error) {
+          // 单个等待者异常不影响其他等待者
+        }
+      }
+    }
+    guard = setTimeout(function () {
+      finish('', false)
+    }, FILE_READ_TIMEOUT_MS)
+    // 已探测成功过的路径排第一；另一种仅作兜底，正常情况一次 I/O 就够。
+    const candidates = uri.charAt(0) === '/'
+      ? [uri]
+      : (DATA_URI_STYLE === 'slash' ? ['/' + uri, uri] : [uri, '/' + uri])
+    let candidateIndex = 0
+    function normalizeText(data) {
+      const text = typeof data === 'string'
+        ? data
+        : (data && typeof data.text === 'string' ? data.text : '')
+      return text
+    }
+    function noteReadCost(startedAt) {
+      const cost = Date.now() - startedAt
+      if (cost < 0 || cost > 60000) return
+      READ_AVG_MS = READ_AVG_MS ? READ_AVG_MS * 0.7 + cost * 0.3 : cost
+      if (READ_AVG_MS > PREFETCH_SLOW_READ_MS) {
+        PREFETCH_GAP_MS = Math.min(PREFETCH_MAX_GAP_MS, Math.round(READ_AVG_MS * 1.5))
+      } else {
+        PREFETCH_GAP_MS = PREFETCH_STEP_GAP_MS
+      }
+    }
+    function tryRead() {
+      if (settled) return
+      if (candidateIndex >= candidates.length) {
+        finish('', false)
+        return
+      }
+      const currentUri = candidates[candidateIndex]
+      candidateIndex += 1
+      enqueueFileRead(owner, function (release) {
+        if (settled) {
+          release()
+          return
+        }
+        let attemptDone = false
+        // v150：模拟器里的 readText 可能“同步回调”——success 就在 readText 返回前被调用。
+        // 那样我们会在它自己的原生调用栈里继续解析、接着读下一个文件，一层套一层把原生栈撑爆
+        // （BlueOS Studio 的 PC 模拟器就是这样在连续第 4 个文件时 0xC00000FD 栈溢出退出的）。
+        // 处理：发现是同步回调时，先记下结果，等 readText 返回、本层栈退干净后再用 setTimeout 继续。
+        let callingRead = false
+        let pendingKind = ''
+        let pendingData = null
+        const startedAt = Date.now()
+        function runSettle(kind, data) {
+          if (attemptDone) return
+          attemptDone = true
+          release()
+          if (settled) return
+          if (kind === 'fail') {
+            tryRead()
+            return
+          }
+          const text = normalizeText(data)
+          if (text) {
+            noteReadCost(startedAt)
+            DATA_URI_STYLE = currentUri.charAt(0) === '/' ? 'slash' : 'plain'
+            finish(text, true)
+          } else tryRead()
+        }
+        function settleAttempt(kind, data) {
+          if (attemptDone) return
+          if (callingRead) {
+            pendingKind = kind
+            pendingData = data
+            return
+          }
+          runSettle(kind, data)
+        }
+        try {
+          callingRead = true
+          const result = fileControl.readText({
+            uri: currentUri,
+            success: function (data) {
+              settleAttempt('ok', data)
+            },
+            fail: function () {
+              settleAttempt('fail')
+            }
+          })
+          callingRead = false
+          if (result && typeof result.then === 'function') {
+            result.then(function (data) {
+              settleAttempt('ok', data)
+            }, function () {
+              settleAttempt('fail')
+            })
+          }
+          if (pendingKind) {
+            const kind = pendingKind
+            const data = pendingData
+            pendingKind = ''
+            pendingData = null
+            setTimeout(function () {
+              settleAttempt(kind, data)
+            }, 0)
+          }
+        } catch (error) {
+          callingRead = false
+          pendingKind = ''
+          pendingData = null
+          settleAttempt('fail')
+        }
+      })
+    }
+    tryRead()
+  }
+
+  function loadJsonFile(uri, callback, priority) {
+    if (JSON_CACHE[uri] !== undefined) {
+      callback(JSON_CACHE[uri])
+      return
+    }
+    if (JSON_PENDING[uri]) {
+      JSON_PENDING[uri].push(callback)
+      return
+    }
+    JSON_PENDING[uri] = [callback]
+    readDataText(uri, function (text) {
+      const waiters = JSON_PENDING[uri] || []
+      delete JSON_PENDING[uri]
+      let parsed = null
+      if (text) {
+        try {
+          parsed = JSON.parse(text)
+        } catch (error) {
+          parsed = null
+        }
+      }
+      if (parsed !== null && parsed !== undefined) JSON_CACHE[uri] = parsed
+      for (let i = 0; i < waiters.length; i += 1) {
+        try {
+          waiters[i](parsed)
+        } catch (error) {
+          // 忽略单个回调异常
+        }
+      }
+    }, priority)
+  }
+
+  function evictCachePrefix(relPrefix) {
+    const fullPrefix = DATA_ROOT + relPrefix
+    let changed = false
+    for (const uri in JSON_CACHE) {
+      if (uri.indexOf(fullPrefix) === 0) {
+        delete JSON_CACHE[uri]
+        changed = true
+      }
+    }
+    return changed
+  }
+
+  // v150：保留当前 band + 最近用过的另一个 band（小 LRU，最多 2 个 band）；夜间/无 band 时全清。
+  function evictToneBandsExcept(band) {
+    const prefix = DATA_ROOT + 'tones/'
+    const current = band || ''
+    const keep = []
+    if (current) {
+      keep.push(current)
+      for (let i = 0; i < TONE_BAND_MRU.length && keep.length < 2; i += 1) {
+        if (keep.indexOf(TONE_BAND_MRU[i]) < 0) keep.push(TONE_BAND_MRU[i])
+      }
+    }
+    for (const uri in JSON_CACHE) {
+      if (uri.indexOf(prefix) !== 0) continue
+      let allowed = false
+      for (let i = 0; i < keep.length; i += 1) {
+        if (uri.indexOf(prefix + keep[i] + '-') === 0) {
+          allowed = true
+          break
+        }
+      }
+      if (!allowed) delete JSON_CACHE[uri]
+    }
+    TONE_BAND_MRU = keep
+  }
+
+  function evictCharacterExcept(name, index) {
+    const keep = Object.create(null)
+    const def = index && index.characters ? index.characters[name] : null
+    if (def && Array.isArray(def.chunks)) {
+      for (let i = 0; i < def.chunks.length; i += 1) {
+        keep[DATA_ROOT + def.chunks[i].file] = 1
+      }
+    }
+    const prefix = DATA_ROOT + 'characters/'
+    for (const uri in JSON_CACHE) {
+      if (uri.indexOf(prefix) === 0 && !keep[uri]) delete JSON_CACHE[uri]
+    }
+  }
+
+  function evictContextExcept(kind) {
+    const prefix = DATA_ROOT + 'context/'
+    const keepPrefix = kind ? prefix + kind + '-' : ''
+    for (const uri in JSON_CACHE) {
+      if (uri.indexOf(prefix) !== 0) continue
+      if (!keepPrefix || uri.indexOf(keepPrefix) !== 0) delete JSON_CACHE[uri]
+    }
+  }
+
+  function clearTransientDataCaches() {
+    cancelStaticPreload()
+    ACTION_PICK_TOKEN += 1
+    JSON_CACHE = Object.create(null)
+    CURRENT_SCENE = null
+    HOTEL_DATA = null
+    STATIC_CHARACTER_DATA = {}
+    TONE_POOL_SOURCE = null
+    TONE_POOL_MAPS = null
+    TONE_BAND_MRU = []
+    REACTION_KEEP_URIS = []
+  }
+
+  function ensureDataIndex(callback) {
+    if (DATA_INDEX) {
+      callback(DATA_INDEX)
+      return
+    }
+    DATA_INDEX_WAITERS.push(callback)
+    if (DATA_INDEX_LOADING) return
+    DATA_INDEX_LOADING = true
+    const session = DATA_INDEX_SESSION
+    loadJsonFile(DATA_ROOT + 'index.json', function (index) {
+      // v148：读取期间若已开启安全模式（会话号变化），这次结果直接作废，不写入缓存、不回调。
+      if (session !== DATA_INDEX_SESSION) return
+      DATA_INDEX_LOADING = false
+      if (
+        index &&
+        index.version === 2 &&
+        index.scenes &&
+        index.tones &&
+        index.characters &&
+        index.story &&
+        index.reactions &&
+        index.context
+      ) {
+        DATA_INDEX = index
+      }
+      const waiters = DATA_INDEX_WAITERS
+      DATA_INDEX_WAITERS = []
+      for (let i = 0; i < waiters.length; i += 1) {
+        try {
+          waiters[i](DATA_INDEX)
+        } catch (error) {
+          // 忽略单个等待者异常
+        }
+      }
+    })
+  }
+
+  function isValidStoryData(data) {
+    return !!(
+      data &&
+      data.graph &&
+      Array.isArray(data.nodes) &&
+      Array.isArray(data.lines) &&
+      data.endings
+    )
+  }
+
+  function readStoryData() {
+    return isValidStoryData(STORY_DATA) ? STORY_DATA : null
+  }
+
+  function loadChunkArrays(def, callback) {
+    const chunks = def && Array.isArray(def.chunks) ? def.chunks : []
+    if (!chunks.length) {
+      callback([])
+      return
+    }
+    const arrays = new Array(chunks.length)
+    let cursor = 0
+    let failed = false
+    function next() {
+      if (failed) {
+        callback(null)
+        return
+      }
+      if (cursor >= chunks.length) {
+        callback(arrays)
+        return
+      }
+      const at = cursor
+      cursor += 1
+      loadJsonFile(DATA_ROOT + chunks[at].file, function (data) {
+        if (!Array.isArray(data)) {
+          failed = true
+          callback(null)
+          return
+        }
+        arrays[at] = data
+        next()
+      })
+    }
+    next()
+  }
+
+  // v148：isPrefetch=true 表示只是“进入模式选择后的预载”，可以在打开设置 / 开启安全模式时取消；
+  // 真正的进场景读取（startRomance / startChase / continueGame / startDay）仍按原流程等待结果。
+  function ensureStoryData(callback, isPrefetch) {
+    if (isValidStoryData(STORY_DATA)) {
+      if (callback) callback(STORY_DATA)
+      return
+    }
+    if (callback) STORY_WAITERS.push(callback)
+    if (STORY_LOADING) {
+      if (isPrefetch !== true) STORY_PREFETCH_ONLY = false
+      return
+    }
+    STORY_LOADING = true
+    STORY_PREFETCH_ONLY = isPrefetch === true
+    const session = STORY_SESSION
+    let finished = false
+    function stale() {
+      return session !== STORY_SESSION
+    }
+    function finish(data) {
+      if (finished) return
+      finished = true
+      if (stale()) return
+      STORY_LOADING = false
+      STORY_PREFETCH_ONLY = false
+      if (data) STORY_DATA = data
+      const waiters = STORY_WAITERS
+      STORY_WAITERS = []
+      for (let i = 0; i < waiters.length; i += 1) {
+        try {
+          waiters[i](data || null)
+        } catch (error) {
+          // 忽略单个等待者异常
+        }
+      }
+    }
+    ensureDataIndex(function (index) {
+      if (stale()) return
+      if (!index || !index.story) {
+        finish(null)
+        return
+      }
+      const storyIndex = index.story
+      loadJsonFile(DATA_ROOT + storyIndex.graph, function (graph) {
+        if (stale()) return
+        if (!graph || !graph.entry_nodes) {
+          finish(null)
+          return
+        }
+        loadChunkArrays(storyIndex.nodes, function (nodeChunks) {
+          if (stale()) return
+          if (!nodeChunks) {
+            finish(null)
+            return
+          }
+          loadJsonFile(DATA_ROOT + storyIndex.endings, function (endings) {
+            if (stale()) return
+            if (!endings) {
+              finish(null)
+              return
+            }
+            loadChunkArrays(storyIndex.lines, function (lineChunks) {
+              if (stale()) return
+              if (!lineChunks) {
+                finish(null)
+                return
+              }
+              const nodes = []
+              for (let i = 0; i < nodeChunks.length; i += 1) {
+                for (let j = 0; j < nodeChunks[i].length; j += 1) nodes.push(nodeChunks[i][j])
+              }
+              const lines = []
+              for (let i = 0; i < lineChunks.length; i += 1) {
+                for (let j = 0; j < lineChunks[i].length; j += 1) lines.push(lineChunks[i][j])
+              }
+              finish({
+                version: 1,
+                graph: graph,
+                nodes: nodes,
+                lines: lines,
+                endings: endings
+              })
+            })
+          })
+        })
+      })
+    })
+  }
+
+  function prefetchStoryData() {
+    if (isValidStoryData(STORY_DATA)) return
+    ensureStoryData(function () {}, true)
+  }
+
+  // v148：取消“仅用于预载”的故事读取链。在途的那一个文件读完后不再继续下一个；
+  // 若当前是真正的进场景读取（有等待者），这里不碰它。
+  function cancelStoryPrefetch() {
+    if (!STORY_LOADING || !STORY_PREFETCH_ONLY) return false
+    STORY_SESSION += 1
+    STORY_LOADING = false
+    STORY_PREFETCH_ONLY = false
+    STORY_WAITERS = []
+    // 在途的索引 / 故事文件读取也立即取消（按空文本收尾），不再等它回来做 JSON 解析。
+    for (const uri in FILE_TEXT_PENDING) {
+      const owner = FILE_TEXT_PENDING[uri] && FILE_TEXT_PENDING[uri].owner
+      if (!owner || !owner.cancel) continue
+      if (uri === DATA_ROOT + 'index.json' || uri.indexOf(DATA_ROOT + 'story/') === 0) owner.cancel()
+    }
+    return true
+  }
+
+  function sceneDefinition(sceneId) {
+    return DATA_INDEX && DATA_INDEX.scenes ? DATA_INDEX.scenes[sceneId] : null
+  }
+
+  function sceneMetaUri(sceneId) {
+    const def = sceneDefinition(sceneId)
+    return def && def.meta ? DATA_ROOT + def.meta : ''
+  }
+
+  function scenePoolFile(sceneId, actionId) {
+    const def = sceneDefinition(sceneId)
+    if (!def || !Array.isArray(def.poolFiles) || !def.poolOf) return ''
+    const chunkIndex = def.poolOf[actionId]
+    if (typeof chunkIndex !== 'number') return ''
+    const rel = def.poolFiles[chunkIndex]
+    return rel ? DATA_ROOT + rel : ''
+  }
+
+  function sceneMoodFile(sceneId, key) {
+    const def = sceneDefinition(sceneId)
+    if (!def || !def.moods || !key) return ''
+    const rel = def.moods[key]
+    return rel ? DATA_ROOT + rel : ''
+  }
+
+  function loadSceneMeta(sceneId, callback) {
+    ensureDataIndex(function (index) {
+      if (!index || !index.scenes || !index.scenes[sceneId]) {
+        callback(null)
+        return
+      }
+      loadJsonFile(DATA_ROOT + index.scenes[sceneId].meta, function (meta) {
+        if (!meta || !meta.id) {
+          callback(null)
+          return
+        }
+        callback(meta)
+      })
+    })
+  }
+
+  function scenePoolLines(sourceId, actionId) {
+    if (CURRENT_SCENE && CURRENT_SCENE.pools && CURRENT_SCENE.pools[actionId]) {
+      return CURRENT_SCENE.pools[actionId]
+    }
+    const uri = scenePoolFile(sourceId, actionId)
+    if (!uri) return null
+    const bucket = JSON_CACHE[uri]
+    if (!bucket || !hasOwnValue(bucket, actionId)) return null
+    return bucket[actionId]
+  }
+
+  function sceneMoodLines(sceneId, key) {
+    if (CURRENT_SCENE && CURRENT_SCENE.moods && CURRENT_SCENE.moods[key]) {
+      return CURRENT_SCENE.moods[key]
+    }
+    const uri = sceneMoodFile(sceneId, key)
+    if (!uri) return null
+    const lines = JSON_CACHE[uri]
+    return Array.isArray(lines) ? lines : null
+  }
+
+  function characterSeed(state, actionId) {
+    return [
+      state.day,
+      state.sceneId,
+      state.round,
+      actionId,
+      state.characterName
+    ].join(':')
+  }
+
+  function characterChunkInfo(name, seedText) {
+    if (!DATA_INDEX || !DATA_INDEX.characters) return null
+    const def = DATA_INDEX.characters[name]
+    if (!def || !def.total || !Array.isArray(def.chunks) || !def.chunks.length) return null
+    const globalIndex = stableHash(seedText) % def.total
+    for (let i = 0; i < def.chunks.length; i += 1) {
+      const chunk = def.chunks[i]
+      if (globalIndex >= chunk.start && globalIndex < chunk.start + chunk.count) {
+        return {
+          uri: DATA_ROOT + chunk.file,
+          localIndex: globalIndex - chunk.start,
+          chunkIndex: i
+        }
+      }
+    }
+    return null
+  }
+
+  function toneDefinition(band) {
+    return DATA_INDEX && DATA_INDEX.tones ? DATA_INDEX.tones[band] : null
+  }
+
+  function toneLineAt(band, globalIndex) {
+    const def = toneDefinition(band)
+    if (!def || !Array.isArray(def.chunks)) return ''
+    for (let i = 0; i < def.chunks.length; i += 1) {
+      const chunk = def.chunks[i]
+      if (globalIndex >= chunk.start && globalIndex < chunk.start + chunk.count) {
+        const lines = JSON_CACHE[DATA_ROOT + chunk.file]
+        if (!Array.isArray(lines)) return ''
+        return lines[globalIndex - chunk.start] || ''
+      }
+    }
+    return ''
+  }
+
+  // 按全局索引反查所属分块 URI（与 toneLineAt 的 start/count 映射完全一致）。
+  function toneChunkUriAt(band, globalIndex) {
+    const def = toneDefinition(band)
+    if (!def || !Array.isArray(def.chunks)) return ''
+    for (let i = 0; i < def.chunks.length; i += 1) {
+      const chunk = def.chunks[i]
+      if (globalIndex >= chunk.start && globalIndex < chunk.start + chunk.count) {
+        return DATA_ROOT + chunk.file
+      }
+    }
+    return ''
+  }
+
+  function contextDefinition(kind) {
+    return DATA_INDEX && DATA_INDEX.context ? DATA_INDEX.context[kind] : null
+  }
+
+  function contextReady(kind) {
+    const def = contextDefinition(kind)
+    if (!def || !def.total || !Array.isArray(def.chunks) || !def.chunks.length) return false
+    for (let i = 0; i < def.chunks.length; i += 1) {
+      if (JSON_CACHE[DATA_ROOT + def.chunks[i].file] === undefined) return false
+    }
+    return true
+  }
+
+  function contextLineAt(kind, globalIndex) {
+    const def = contextDefinition(kind)
+    if (!def || !Array.isArray(def.chunks)) return ''
+    for (let i = 0; i < def.chunks.length; i += 1) {
+      const chunk = def.chunks[i]
+      if (globalIndex >= chunk.start && globalIndex < chunk.start + chunk.count) {
+        const lines = JSON_CACHE[DATA_ROOT + chunk.file]
+        if (!Array.isArray(lines)) return ''
+        return lines[globalIndex - chunk.start] || ''
+      }
+    }
+    return ''
+  }
+
+  function reactionTonePool(actionId, band) {
+    if (!DATA_INDEX || !DATA_INDEX.reactions) return null
+    const ids = DATA_INDEX.reactions.ids || []
+    const bands = DATA_INDEX.reactions.bands || []
+    if (ids.indexOf(actionId) < 0 || bands.indexOf(band) < 0) return null
+    const rel = DATA_INDEX.reactions.files ? DATA_INDEX.reactions.files[actionId] : ''
+    if (!rel) return null
+    const pools = JSON_CACHE[DATA_ROOT + rel]
+    if (!pools || !hasOwnValue(pools, band)) return null
+    return pools[band]
+  }
+
+  function nightContextKind(state) {
+    const isCall = state.nightKind === 'call' || state.nightLabel === '电话陪伴'
+    if (isCall) return 'night'
+    if (state.nightKind === 'hotel') return 'hotel'
+    return ''
+  }
+
+  function stageNameForAffection(value) {
+    const config = STORY.affection || {}
+    const stages = config.stages || []
+    let stage = stages[0] || { name: '普通' }
+    for (let i = 0; i < stages.length; i += 1) {
+      if (value >= stages[i].min) stage = stages[i]
+    }
+    return stage.name
+  }
+
+  function bandIdForAffection(value) {
+    const config = STORY.affection || {}
+    const bands = config.bands || []
+    let band = bands[0] || { id: 'low' }
+    for (let i = 0; i < bands.length; i += 1) {
+      if (value >= bands[i].min && value <= bands[i].max) band = bands[i]
+    }
+    return band.id
+  }
+
+  // 只做预取/按需加载定位用的无副作用推演：结果与 applyAffection + resolveMoodAfterAction 的
+  // band/feedbackKey 选择一致，不修改页面状态，也不消耗 Math.random。
+  function predictActionOutcome(state, actionId) {
+    const config = STORY.affection || {}
+    const before = state.affection
+    const stageBefore = state.stageName || stageNameForAffection(before)
+    let after = before
+    let sameCount = state.sameActionCount || 0
+    let lastId = state.lastActionId || ''
+    let delta = 0
+    let stageChanged = false
+    const rule = (config.actionDeltas || {})[actionId]
+    if (rule) {
+      delta = typeof rule.min === 'number' && before < rule.min ? rule.low : rule.delta
+      if (lastId === actionId) sameCount += 1
+      else {
+        lastId = actionId
+        sameCount = 1
+      }
+      if (delta > 0 && sameCount === 2) {
+        delta = Math.floor(delta * (config.diminishing ? config.diminishing.second : 0.5))
+      } else if (delta > 0 && sameCount >= 3) {
+        delta = config.diminishing ? config.diminishing.third : 0
+      }
+      after = Math.max(0, Math.min(100, before + delta))
+      stageChanged = stageNameForAffection(after) !== stageBefore
+      delta = after - before
+    }
+    const bandAfterApply = bandIdForAffection(after)
+    let bandAfter = bandAfterApply
+    let feedbackKey = ''
+    if (state.conversationMood === 'guarded') {
+      if (REPAIR_ACTIONS.indexOf(actionId) >= 0) {
+        feedbackKey = 'repair_success'
+      } else {
+        const penalty = (state.ignoredMoodTurns || 0) === 0 ? 1 : 2
+        after = Math.max(0, after - penalty)
+        bandAfter = bandIdForAffection(after)
+        feedbackKey = 'repair_ignored'
+      }
+    } else {
+      const negative = delta < 0 || bandAfterApply === 'cold'
+      if (negative) {
+        const severe = Math.abs(delta) >= 3 || bandAfterApply === 'cold'
+        feedbackKey = severe ? 'guarded_severe' : 'guarded_mild'
+      } else if (delta >= 3 || stageChanged) {
+        feedbackKey = 'open'
+      }
+    }
+    return {
+      delta: delta,
+      stageChanged: stageChanged,
+      bandAfter: bandAfter,
+      feedbackKey: feedbackKey,
+      affectionAfter: after
+    }
+  }
+
+  function collectActionUris(state, actionId) {
+    const uris = []
+    const seen = Object.create(null)
+    function add(uri) {
+      if (!uri || seen[uri] || JSON_CACHE[uri] !== undefined) return
+      seen[uri] = 1
+      uris.push(uri)
+    }
+    if (!DATA_INDEX || state.safeModeEnabled) return uris
+    const sourceId = state.phase === 'night' ? state.nightSourceId : state.sceneId
+    if (!(CURRENT_SCENE && CURRENT_SCENE.pools && CURRENT_SCENE.pools[actionId])) {
+      add(scenePoolFile(sourceId, actionId))
+    }
+    if (state.phase === 'main') {
+      const outcome = predictActionOutcome(state, actionId)
+      const reactionIds = DATA_INDEX.reactions && DATA_INDEX.reactions.ids
+        ? DATA_INDEX.reactions.ids
+        : []
+      const reactionFile = DATA_INDEX.reactions && DATA_INDEX.reactions.files
+        ? DATA_INDEX.reactions.files[actionId]
+        : ''
+      const hasReaction = reactionIds.indexOf(actionId) >= 0 && !!reactionFile
+      if (hasReaction) add(DATA_ROOT + reactionFile)
+      // v145：无反应池的行动不再预读整段 band 的全部分块；选中的那一块由 pickTone 按索引定位后单独补读。
+      if (outcome.feedbackKey && !(CURRENT_SCENE && CURRENT_SCENE.moods)) {
+        add(sceneMoodFile(state.sceneId, outcome.feedbackKey))
+      }
+      if (state.round === 1 || state.round === 5 || state.round === 9) {
+        const info = characterChunkInfo(state.characterName, characterSeed(state, actionId))
+        if (info) add(info.uri)
+      }
+    } else if (state.phase === 'night') {
+      const kind = nightContextKind(state)
+      if (kind) {
+        const def = contextDefinition(kind)
+        if (def && Array.isArray(def.chunks)) {
+          for (let i = 0; i < def.chunks.length; i += 1) add(DATA_ROOT + def.chunks[i].file)
+        }
+      }
+    }
+    return uris
+  }
+
+  function loadFilesSequential(uris, callback) {
+    let cursor = 0
+    function next() {
+      while (cursor < uris.length && JSON_CACHE[uris[cursor]] !== undefined) cursor += 1
+      if (cursor >= uris.length) {
+        callback()
+        return
+      }
+      const uri = uris[cursor]
+      cursor += 1
+      loadJsonFile(uri, function () {
+        next()
+      })
+    }
+    next()
+  }
+
+  function ensureActionData(state, actionId, callback) {
+    if (state.safeModeEnabled) {
+      callback()
+      return
+    }
+    ensureDataIndex(function (index) {
+      if (!index) {
+        callback()
+        return
+      }
+      const uris = collectActionUris(state, actionId)
+      loadFilesSequential(uris, function () {
+        callback()
+      })
+    })
+  }
+
+  function stopPrefetchTimer() {
+    if (PREFETCH_TIMER !== null) {
+      clearTimeout(PREFETCH_TIMER)
+      PREFETCH_TIMER = null
+    }
+  }
+
+  function cancelStaticPreload() {
+    PREFETCH_SESSION += 1
+    stopPrefetchTimer()
+    PREFETCH_QUEUE = []
+  }
+
+  function preparePrefetchCache(state, index) {
+    const actions = Array.isArray(state.actions) ? state.actions : []
+    const isNight = state.phase === 'night'
+    const activeSceneId = isNight
+      ? (state.nightSourceId || (CURRENT_SCENE && CURRENT_SCENE.id) || state.sceneId)
+      : state.sceneId
+    const sceneDef = sceneDefinition(activeSceneId)
+    const keepScenes = Object.create(null)
+    if (sceneDef && sceneDef.meta) keepScenes[DATA_ROOT + sceneDef.meta] = 1
+    // 缓冲池思路：同一幕内已读过的台词分块尽量留住，换一批选项时不必重读。
+    // 但文件数超过软上限时，退回到只保留“当前可选行动”用到的分块，给内存让路。
+    const cacheFileCount = Object.keys(JSON_CACHE).length
+    const keepWholeScene = cacheFileCount <= CACHE_SOFT_FILE_LIMIT
+    if (sceneDef && Array.isArray(sceneDef.poolFiles) && sceneDef.poolOf) {
+      if (keepWholeScene) {
+        for (let i = 0; i < sceneDef.poolFiles.length; i += 1) {
+          keepScenes[DATA_ROOT + sceneDef.poolFiles[i]] = 1
+        }
+      } else {
+        for (let i = 0; i < actions.length; i += 1) {
+          const chunkIndex = sceneDef.poolOf[actions[i].id]
+          if (typeof chunkIndex === 'number' && sceneDef.poolFiles[chunkIndex]) {
+            keepScenes[DATA_ROOT + sceneDef.poolFiles[chunkIndex]] = 1
+          }
+        }
+      }
+    }
+    if (!isNight && sceneDef && sceneDef.moods) {
+      for (const key in sceneDef.moods) {
+        if (hasOwnValue(sceneDef.moods, key)) keepScenes[DATA_ROOT + sceneDef.moods[key]] = 1
+      }
+    }
+    const scenePrefix = DATA_ROOT + 'scenes/'
+    for (const uri in JSON_CACHE) {
+      if (uri.indexOf(scenePrefix) === 0 && !keepScenes[uri]) delete JSON_CACHE[uri]
+    }
+    // 反应语气文件：保留当前可选行动用到的 + 上一轮（最近两轮一起留），
+    // 避免换一批选项就把同一份 reaction 删掉再重读重解析；夜间动作不读反应池。
+    const keepReactions = Object.create(null)
+    const currentReactionUris = []
+    if (!isNight && index && index.reactions && index.reactions.files) {
+      for (let i = 0; i < actions.length; i += 1) {
+        const rel = index.reactions.files[actions[i].id]
+        if (rel) {
+          const uri = DATA_ROOT + rel
+          keepReactions[uri] = 1
+          currentReactionUris.push(uri)
+        }
+      }
+    }
+    if (!isNight && Array.isArray(REACTION_KEEP_URIS)) {
+      for (let i = 0; i < REACTION_KEEP_URIS.length; i += 1) {
+        keepReactions[REACTION_KEEP_URIS[i]] = 1
+      }
+    }
+    const reactionPrefix = DATA_ROOT + 'reactions/'
+    for (const uri in JSON_CACHE) {
+      if (uri.indexOf(reactionPrefix) === 0 && !keepReactions[uri]) delete JSON_CACHE[uri]
+    }
+    REACTION_KEEP_URIS = isNight ? [] : currentReactionUris
+
+    if (isNight) {
+      evictToneBandsExcept('')
+      evictCharacterExcept('', index)
+      evictContextExcept(nightContextKind(state))
+      return
+    }
+    evictToneBandsExcept(state.band)
+    evictCharacterExcept(state.characterName, index)
+    evictContextExcept('')
+  }
+
+  function collectPrefetchUris(state, index) {
+    const queue = []
+    const seen = Object.create(null)
+    function add(uri) {
+      if (!uri || seen[uri] || JSON_CACHE[uri] !== undefined) return
+      seen[uri] = 1
+      queue.push(uri)
+    }
+    const actions = Array.isArray(state.actions) ? state.actions : []
+    // 第三层缓冲：当前必需之外，把同一幕其余台词分块排在队尾，
+    // 只有前面的急需文件都读完、且没有用户操作时才会轮到它们。
+    function appendSceneRemainder(sourceId) {
+      if (Object.keys(JSON_CACHE).length > CACHE_SOFT_FILE_LIMIT) return
+      const def = sceneDefinition(sourceId)
+      if (!def || !Array.isArray(def.poolFiles)) return
+      for (let i = 0; i < def.poolFiles.length; i += 1) add(DATA_ROOT + def.poolFiles[i])
+    }
+    if (state.phase === 'night') {
+      for (let i = 0; i < actions.length; i += 1) {
+        add(scenePoolFile(state.nightSourceId, actions[i].id))
+      }
+      const kind = nightContextKind(state)
+      const def = kind ? contextDefinition(kind) : null
+      if (def && Array.isArray(def.chunks)) {
+        for (let i = 0; i < def.chunks.length; i += 1) add(DATA_ROOT + def.chunks[i].file)
+      }
+      appendSceneRemainder(state.nightSourceId)
+      return queue
+    }
+    // 1. 下一击会用到的场景 pools 分块
+    for (let i = 0; i < actions.length; i += 1) {
+      add(scenePoolFile(state.sceneId, actions[i].id))
+    }
+    // 2. 反应语气文件（有反应的行动不需要语气池分块）
+    const reactionIds = index.reactions && index.reactions.ids ? index.reactions.ids : []
+    const reactionFiles = index.reactions && index.reactions.files ? index.reactions.files : {}
+    let needTone = false
+    for (let i = 0; i < actions.length; i += 1) {
+      const actionId = actions[i].id
+      const rel = reactionFiles[actionId]
+      if (reactionIds.indexOf(actionId) >= 0 && rel) {
+        add(DATA_ROOT + rel)
+      } else {
+        needTone = true
+      }
+    }
+    // 3. 当前 band 的全部小分块（每块 ≤28KB，一次只读一块）
+    if (needTone) {
+      const toneDef = toneDefinition(state.band)
+      if (toneDef && Array.isArray(toneDef.chunks)) {
+        for (let i = 0; i < toneDef.chunks.length; i += 1) add(DATA_ROOT + toneDef.chunks[i].file)
+      }
+    }
+    // 4. 1/5/9 轮会按种子取角色文本的指定分块
+    if (state.round === 1 || state.round === 5 || state.round === 9) {
+      for (let i = 0; i < actions.length; i += 1) {
+        const info = characterChunkInfo(state.characterName, characterSeed(state, actions[i].id))
+        if (info) add(info.uri)
+      }
+    }
+    // 5. 场景 mood 文本（每个 mood 一个约 14KB 文件）
+    const sceneDef = sceneDefinition(state.sceneId)
+    if (sceneDef && sceneDef.moods) {
+      for (const key in sceneDef.moods) {
+        if (hasOwnValue(sceneDef.moods, key)) add(DATA_ROOT + sceneDef.moods[key])
+      }
+    }
+    appendSceneRemainder(state.sceneId)
+    return queue
+  }
+
+  function hasUrgentRead() {
+    return HIGH_READ_PENDING > 0
+  }
+
+  function runPrefetchStep() {
+    PREFETCH_TIMER = null
+    if (!PREFETCH_QUEUE.length) return
+    // 背压：用户正在操作或有用户级读取在排队时，预取让路，稍后再看。
+    if (PREFETCH_SUSPENDED || hasUrgentRead()) {
+      PREFETCH_TIMER = setTimeout(runPrefetchStep, PREFETCH_BACKPRESSURE_RETRY_MS)
+      return
+    }
+    const uri = PREFETCH_QUEUE.shift()
+    if (JSON_CACHE[uri] !== undefined) {
+      if (PREFETCH_QUEUE.length) PREFETCH_TIMER = setTimeout(runPrefetchStep, 20)
+      return
+    }
+    loadJsonFile(uri, function () {
+      if (PREFETCH_QUEUE.length) {
+        PREFETCH_TIMER = setTimeout(runPrefetchStep, PREFETCH_GAP_MS)
+      }
+    }, 'low')
+  }
+
+  function scheduleStaticPreload(state) {
+    cancelStaticPreload()
+    // v148：设置页里不启动任何预取（状态里再多一层保险，正常流程在打开设置时已停掉）。
+    if (!state || state.safeModeEnabled || state.loading || state.loadError || state.view === 'settings') return
+    const session = PREFETCH_SESSION
+    ensureDataIndex(function (index) {
+      if (session !== PREFETCH_SESSION) return
+      if (!index || state.safeModeEnabled || state.loading || state.loadError) return
+      PREFETCH_SUSPENDED = false
+      preparePrefetchCache(state, index)
+      PREFETCH_QUEUE = collectPrefetchUris(state, index)
+      // v150：保守上限——每轮最多预取 PREFETCH_MAX_FILES_PER_ROUND 个文件，
+      // 队列头部本来就是“下一击必用”的 pools/反应池，其余留给点击时高优先级补读。
+      if (PREFETCH_QUEUE.length > PREFETCH_MAX_FILES_PER_ROUND) {
+        PREFETCH_QUEUE = PREFETCH_QUEUE.slice(0, PREFETCH_MAX_FILES_PER_ROUND)
+      }
+      if (!PREFETCH_QUEUE.length) return
+      PREFETCH_TIMER = setTimeout(runPrefetchStep, PREFETCH_INITIAL_DELAY_MS)
+    })
+  }
+
+  // 用户点击的瞬间先停掉预取，把存储通道完整让给这次点击要读的文件。
+  function suspendPrefetchForInput() {
+    PREFETCH_SUSPENDED = true
+    stopPrefetchTimer()
+  }
+
+  // v148：取消所有排队的 / 在途的低优先级（预取）文件读取：不解析、不回调。
+  // 用户级读取（点击、加载场景）不受影响。
+  function cancelBackgroundFileReads() {
+    for (const uri in FILE_TEXT_PENDING) {
+      const list = FILE_TEXT_PENDING[uri]
+      const owner = list && list.owner
+      if (owner && owner.priority === 'low' && owner.cancel) owner.cancel()
+    }
+  }
+
+  // v148：进入设置页、切换安全模式、返回启动页时，把一切后台工作“静音”：
+  // 停预取定时器、清预取队列、取消排队中的预取读取、取消仅用于预载的故事读取、取消遗留键清理。
+  function suspendBackgroundWork() {
+    PREFETCH_SUSPENDED = true
+    cancelStaticPreload()
+    cancelBackgroundFileReads()
+    cancelStoryPrefetch()
+    cancelLegacyCleanup()
+  }
+
+  const SAFE_SCENE = {
+    id: 'home',
+    name: '基础对话',
+    open: '雨声落在窗外，你们在安静的地方坐了下来。',
+    transitions: ['她换了个坐姿，仍旧看着你。'],
+    tones: {
+      cold: ['她把情绪收得很轻。'],
+      low: ['她的语气比刚才缓和了一些。'],
+      high: ['她朝你靠近了一点。']
+    },
+    moods: {
+      steady: ['她安静地听你说话。'],
+      ignored: ['她没有马上接话。'],
+      repair_success: ['她终于放松下来。']
+    },
+    pools: {
+      a01: ['她和你并肩站着。'],
+      a02: ['她听见你的声音，停下脚步。'],
+      a03: ['她顺着你的安排点了点头。'],
+      a04: ['她认真回答你的关心。'],
+      a05: ['她被你的玩笑逗笑。'],
+      a06: ['她默契地配合你的动作。'],
+      a09: ['她自然地把手递给你。'],
+      a11: ['她侧过身，听你说悄悄话。'],
+      a12: ['她安静地听你把话说完。'],
+      a14: ['她没有躲开你的靠近。'],
+      a15: ['她安静地陪你待着。'],
+      a18: ['她听见你的夸奖，眼神软了下来。'],
+      a21: ['她抬眼看你。'],
+      a24: ['她和你聊起了以后。'],
+      a27: ['你们安静地待了一会儿。'],
+      a29: ['她轻轻握住你的手。']
+    }
+  }
+
+  for (let i = 0; i < STORY.actions.length; i++) {
+    ACTION_BY_ID[STORY.actions[i].id] = STORY.actions[i]
+  }
+  for (let i = 0; i < STORY.hotelActions.length; i++) {
+    HOTEL_ACTION_BY_ID[STORY.hotelActions[i].id] = STORY.hotelActions[i]
+  }
+
+  function stableHash(text) {
+    let hash = 2166136261
+    for (let i = 0; i < text.length; i++) {
+      hash ^= text.charCodeAt(i)
+      hash = Math.imul(hash, 16777619)
+    }
+    return hash >>> 0
+  }
+
+  function pickThree(candidates, seed) {
+    return sortedOptionIds(candidates, seed).slice(0, 3)
+  }
+
+  function sortedOptionIds(candidates, seed) {
+    const unique = candidates.filter(function (id, index) {
+      return candidates.indexOf(id) === index
+    })
+    const scores = Object.create(null)
+    for (let i = 0; i < unique.length; i++) {
+      scores[unique[i]] = stableHash(seed + ':' + unique[i])
+    }
+    unique.sort(function (left, right) {
+      const leftScore = scores[left]
+      const rightScore = scores[right]
+      return leftScore === rightScore
+        ? (left < right ? -1 : 1)
+        : leftScore - rightScore
+    })
+    return unique
+  }
+
+  function pickDistinctFromGroup(group, seed, selected, recentIds, preferredIds) {
+    const ranked = sortedOptionIds(group, seed)
+    const preferred = ranked.filter(function (id) {
+      return preferredIds.indexOf(id) >= 0
+    })
+    const lastSelected = recentIds.length ? recentIds[recentIds.length - 1] : ''
+    const priorityPools = [preferred, ranked]
+    for (let poolIndex = 0; poolIndex < priorityPools.length; poolIndex++) {
+      for (let i = 0; i < priorityPools[poolIndex].length; i++) {
+        const candidate = priorityPools[poolIndex][i]
+        if (
+          selected.indexOf(candidate) < 0 &&
+          recentIds.indexOf(candidate) < 0
+        ) {
+          return candidate
+        }
+      }
+    }
+    for (let poolIndex = 0; poolIndex < priorityPools.length; poolIndex++) {
+      for (let i = 0; i < priorityPools[poolIndex].length; i++) {
+        const candidate = priorityPools[poolIndex][i]
+        if (
+          selected.indexOf(candidate) < 0 &&
+          candidate !== lastSelected
+        ) {
+          return candidate
+        }
+      }
+    }
+    for (let i = 0; i < ranked.length; i++) {
+      if (selected.indexOf(ranked[i]) < 0) return ranked[i]
+    }
+    return ''
+  }
+
+  function selectRoleOptions(
+    groups,
+    fallback,
+    seed,
+    recentIds,
+    preferredIds,
+    preferredRoleIndex
+  ) {
+    const selected = []
+    const recent = Array.isArray(recentIds) ? recentIds : []
+    const preferred = Array.isArray(preferredIds) ? preferredIds : []
+    for (let i = 0; i < groups.length; i++) {
+      const allowedGroup = groups[i].filter(function (id) {
+        return fallback.indexOf(id) >= 0
+      })
+      const rolePreferred = typeof preferredRoleIndex === 'number' &&
+        preferredRoleIndex >= 0 && i !== preferredRoleIndex
+        ? []
+        : preferred
+      const picked = pickDistinctFromGroup(
+        allowedGroup,
+        seed + ':role:' + i,
+        selected,
+        recent,
+        rolePreferred
+      )
+      if (picked) selected.push(picked)
+    }
+    const rankedFallback = sortedOptionIds(fallback, seed + ':fallback')
+    for (let i = 0; i < rankedFallback.length && selected.length < 3; i++) {
+      if (
+        selected.indexOf(rankedFallback[i]) < 0 &&
+        recent.indexOf(rankedFallback[i]) < 0
+      ) {
+        selected.push(rankedFallback[i])
+      }
+    }
+    for (let i = 0; i < rankedFallback.length && selected.length < 3; i++) {
+      if (selected.indexOf(rankedFallback[i]) < 0) {
+        selected.push(rankedFallback[i])
+      }
+    }
+    const lastSelected = recent.length ? recent[recent.length - 1] : ''
+    const lastIndex = selected.indexOf(lastSelected)
+    if (lastIndex >= 0) {
+      for (let i = 0; i < rankedFallback.length; i++) {
+        if (
+          rankedFallback[i] !== lastSelected &&
+          selected.indexOf(rankedFallback[i]) < 0
+        ) {
+          selected[lastIndex] = rankedFallback[i]
+          break
+        }
+      }
+    }
+    return selected.slice(0, 3)
+  }
+
+  function readSavedGame() {
+    if (!persistentStorage) return null
+    try {
+      const raw = persistentStorage.getSync({ key: SAVE_KEY })
+      if (!raw) return null
+      const data = typeof raw === 'string' ? JSON.parse(raw) : raw
+      if (!data || data.version !== SAVE_VERSION) return null
+      return data
+    } catch (error) {
+      return null
+    }
+  }
+
+  function readSettingsData() {
+    const data = readStorageJson(SETTINGS_KEY)
+    return data && typeof data === 'object' ? data : {}
+  }
+
+  function writeSettingsData(data) {
+    return writeStorageValue(SETTINGS_KEY, JSON.stringify(data || {}))
+  }
+
+  function readVersionName() {
+    try {
+      const info = appContext && appContext.getInfo ? appContext.getInfo() : null
+      if (info && info.versionName) return String(info.versionName)
+    } catch (error) {
+      return FALLBACK_VERSION
+    }
+    return FALLBACK_VERSION
+  }
+
+  function applyKeepScreenOn(enabled) {
+    if (
+      !displayControl ||
+      typeof displayControl.setKeepScreenOn !== 'function'
+    ) {
+      return false
+    }
+    try {
+      displayControl.setKeepScreenOn({ keepScreenOn: !!enabled })
+      return true
+    } catch (error) {
+      return false
+    }
+  }
+
+  function writeSavedGame(data) {
+    if (!persistentStorage) return false
+    try {
+      persistentStorage.set({
+        key: SAVE_KEY,
+        value: JSON.stringify(data)
+      })
+      return true
+    } catch (error) {
+      return false
+    }
+  }
+
+  // 点击后的存档快照同步生成，JSON 序列化与写入延后到本轮事件处理结束后的 0ms 定时器；
+  // 连续多次保存只落最后一次快照，写入内容与原来逐次 saveGame 的最终状态一致。
+  let SAVE_FLUSH_TIMER = null
+  let PENDING_SAVE_SNAPSHOT = null
+  function scheduleSavedGameWrite(snapshot) {
+    if (!persistentStorage) return false
+    PENDING_SAVE_SNAPSHOT = snapshot
+    if (SAVE_FLUSH_TIMER !== null) return true
+    SAVE_FLUSH_TIMER = setTimeout(function () {
+      SAVE_FLUSH_TIMER = null
+      const pending = PENDING_SAVE_SNAPSHOT
+      PENDING_SAVE_SNAPSHOT = null
+      if (pending) writeSavedGame(pending)
+    }, 0)
+    return true
+  }
+
+  function buildSnapshot(state) {
+    const snapshot = { version: SAVE_VERSION, savedAt: Date.now() }
+    for (let i = 0; i < SAVE_FIELDS.length; i++) {
+      snapshot[SAVE_FIELDS[i]] = state[SAVE_FIELDS[i]]
+    }
+    return snapshot
+  }
+
+  // 恢复规则表：[字段名, 读取方式, 兜底值或兜底函数, 归属]。
+  // 每条规则对应旧版 applySavedGame 的同名字段逻辑，默认值与旧存档行为不允许改动。
+  // 带 'day' 标记的字段属于单日状态，统一经 applyDayState 写入，与新一天初始化共用入口。
+  const RESTORE_SPECS = [
+    ['characterName', 'or', '林知夏'],
+    ['avatarText', 'or', function (state) { return state.characterName.slice(0, 1) }],
+    ['relationshipLabel', 'or', '恋爱中'],
+    ['day', 'or', 1, 'day'],
+    ['nextDay', 'or', function (state, ctx, day) { return day.day + 1 }, 'day'],
+    ['sceneId', 'or', function (state, ctx) { return ctx.scene ? ctx.scene.id : '' }, 'day'],
+    ['sceneLabel', 'or', function (state, ctx) { return ctx.scene ? ctx.scene.name : '' }, 'day'],
+    ['sceneTheme', 'calc', function (state, save, ctx, day) {
+      day.sceneTheme = save.phase === 'night'
+        ? (ctx.isHotelNight ? 'hotel' : 'home')
+        : (save.sceneId || (ctx.scene ? ctx.scene.id : 'default'))
+    }, 'day'],
+    ['phase', 'or', 'main', 'day'],
+    ['round', 'or', 1, 'day'],
+    ['maxRounds', 'or', 10, 'day'],
+    ['counter', 'or', function (state, ctx, day) { return day.round + ' / 10' }, 'day'],
+    ['transitionChance', 'num', 0.10, 'day'],
+    ['transitionsUsed', 'or', 0, 'day'],
+    ['nightKind', 'or', function (state, ctx) { return ctx.isHotelNight ? 'hotel' : '' }, 'day'],
+    ['nightSourceId', 'or', function (state, ctx) { return ctx.isHotelNight ? 'hotel' : '' }, 'day'],
+    ['nightLabel', 'or', '', 'day'],
+    ['currentAction', 'or', '', 'day'],
+    ['chatRounds', 'arr', null, 'day'],
+    ['usedKeys', 'arr', null],
+    ['usedToneKeys', 'arr', null],
+    ['dayComplete', 'truthy', null],
+    ['daySummary', 'or', ''],
+    ['affectionSummary', 'or', ''],
+    ['affection', 'num', 60],
+    ['stageName', 'or', '普通'],
+    ['band', 'or', 'low'],
+    ['avatarClass', 'or', 'avatar-low'],
+    ['dayStartAffection', 'num', function (state) { return state.affection }],
+    ['dayAffectionDelta', 'num', 0],
+    ['lastActionId', 'or', ''],
+    ['sameActionCount', 'or', 0],
+    ['recentActionIds', 'arrSlice', -4],
+    ['stageChangeText', 'or', ''],
+    ['lastOutcome', 'or', ''],
+    ['relationshipMemories', 'arrSlice', -7],
+    ['memoryCallbackDay', 'num', 0],
+    ['conversationMood', 'calc', function (state, save) {
+      state.conversationMood = save.phase === 'main' &&
+        (save.conversationMood === 'open' || save.conversationMood === 'guarded')
+        ? save.conversationMood
+        : 'steady'
+    }],
+    ['moodSeverity', 'num0', null],
+    ['moodTurnsLeft', 'num0', null],
+    ['repairRequired', 'num0', null],
+    ['repairProgress', 'num0', null],
+    ['ignoredMoodTurns', 'num0', null],
+    ['storyMode', 'or', function (state) {
+      return state.characterName === '林知夏' ? 'romance' : 'pursue'
+    }],
+    ['storyChapter', 'num', 1],
+    ['storyFlags', 'arrCopy', null],
+    ['storyNodeId', 'calc', function (state, save, ctx) {
+      state.storyNodeId = ctx.hasStorySave && save.storyNodeId
+        ? save.storyNodeId
+        : 'daily_loop'
+    }],
+    ['storyNextNodeId', 'calc', function (state, save, ctx) {
+      state.storyNextNodeId = ctx.hasStorySave && save.storyNextNodeId
+        ? save.storyNextNodeId
+        : ''
+    }],
+    ['storyCompleted', 'calc', function (state, save, ctx) {
+      state.storyCompleted = ctx.hasStorySave ? save.storyCompleted === true : true
+    }],
+    ['mutualConsent', 'bool', null],
+    ['hotelEntered', 'bool', null],
+    ['hotelDeclined', 'bool', null],
+    ['smallDisputeCount', 'num', 0],
+    ['repairCount', 'num', 0],
+    ['ignoredRepairCount', 'num', 0],
+    ['storyEndingId', 'str', null],
+    ['storyEndingShown', 'bool', null]
+  ]
+
+  // 存档字段表：快照字段由恢复规则表派生（除 sceneTheme 为恢复时计算、不入档），
+  // 保证保存与恢复永远使用同一份字段清单。
+  const SAVE_FIELDS = []
+  for (let i = 0; i < RESTORE_SPECS.length; i++) {
+    if (RESTORE_SPECS[i][0] !== 'sceneTheme') SAVE_FIELDS.push(RESTORE_SPECS[i][0])
+  }
+
+  function isHotelNightSave(save) {
+    return save.phase === 'night' &&
+      (save.nightKind === 'hotel' ||
+        (!save.nightKind && save.nightSourceId === 'hotel'))
+  }
+
+  function setLoadedScene(scene, isHotel) {
+    HOTEL_DATA = null
+    CURRENT_SCENE = scene
+  }
+
+  function restoreSnapshot(state, save, scene) {
+    const ctx = {
+      scene: scene || null,
+      isHotelNight: isHotelNightSave(save)
+    }
+    ctx.hasStorySave = typeof save.storyChapter === 'number' &&
+      Array.isArray(save.storyFlags)
+    const dayState = {}
+    for (let i = 0; i < RESTORE_SPECS.length; i++) {
+      const spec = RESTORE_SPECS[i]
+      const key = spec[0]
+      const kind = spec[1]
+      const arg = spec[2]
+      if (kind === 'calc') {
+        arg(state, save, ctx, dayState)
+        continue
+      }
+      let value
+      if (kind === 'or') {
+        value = save[key] || (typeof arg === 'function' ? arg(state, ctx, dayState) : arg)
+      } else if (kind === 'num') {
+        value = typeof save[key] === 'number'
+          ? save[key]
+          : (typeof arg === 'function' ? arg(state, ctx, dayState) : arg)
+      } else if (kind === 'num0') {
+        value = Math.max(0, typeof save[key] === 'number' ? save[key] : 0)
+      } else if (kind === 'bool') {
+        value = save[key] === true
+      } else if (kind === 'truthy') {
+        value = !!save[key]
+      } else if (kind === 'arr') {
+        value = Array.isArray(save[key]) ? save[key] : []
+      } else if (kind === 'arrCopy') {
+        value = Array.isArray(save[key]) ? save[key].slice() : []
+      } else if (kind === 'arrSlice') {
+        value = Array.isArray(save[key]) ? save[key].slice(arg) : []
+      } else {
+        value = typeof save[key] === 'string' ? save[key] : ''
+      }
+      if (spec[3] === 'day') dayState[key] = value
+      else state[key] = value
+    }
+    state.applyDayState(dayState)
+    if (state.phase === 'night' && state.nightLabel === '电话陪伴') {
+      state.nightKind = 'call'
+    }
+    if (state.conversationMood === 'open') {
+      state.moodSeverity = 0
+      state.moodTurnsLeft = Math.max(1, state.moodTurnsLeft)
+      state.repairRequired = 0
+      state.repairProgress = 0
+    } else if (state.conversationMood === 'guarded') {
+      state.moodSeverity = Math.max(1, state.moodSeverity)
+      state.moodTurnsLeft = Math.max(1, state.moodTurnsLeft)
+      state.repairRequired = Math.max(1, state.repairRequired)
+      state.repairProgress = Math.min(state.repairProgress, state.repairRequired)
+    }
+    if (save.phase === 'night') state.resetConversationMood()
+    STATIC_CHARACTER_DATA = {}
+    globalRoot().__EVENING_ACTIVE_CHARACTER__ = state.characterName
+  }
+
+  function readStorageJson(key) {
+    if (!persistentStorage) return null
+    try {
+      const raw = persistentStorage.getSync({ key: key })
+      if (!raw) return null
+      return typeof raw === 'string' ? JSON.parse(raw) : raw
+    } catch (error) {
+      return null
+    }
+  }
+
+  function readStorageValue(key) {
+    if (!persistentStorage) return ''
+    try {
+      const raw = persistentStorage.getSync({ key: key })
+      return typeof raw === 'string' ? raw : ''
+    } catch (error) {
+      return ''
+    }
+  }
+
+  function writeStorageValue(key, value) {
+    if (!persistentStorage) return false
+    try {
+      persistentStorage.set({ key: key, value: value || '' })
+      return true
+    } catch (error) {
+      return false
+    }
+  }
+
+  // v148：遗留键清理只在“进入模式选择满 1 秒、且期间没打开设置/没切安全模式”时跑一次。
+  function cancelLegacyCleanup() {
+    if (LEGACY_CLEANUP_TIMER !== null) {
+      clearTimeout(LEGACY_CLEANUP_TIMER)
+      LEGACY_CLEANUP_TIMER = null
+    }
+  }
+
+  function scheduleLegacyCleanup() {
+    cancelLegacyCleanup()
+    LEGACY_CLEANUP_TIMER = setTimeout(function () {
+      LEGACY_CLEANUP_TIMER = null
+      for (let i = 0; i < LEGACY_STORAGE_KEYS.length; i += 1) {
+        writeStorageValueAsync(LEGACY_STORAGE_KEYS[i], '')
+      }
+    }, LEGACY_CLEANUP_DELAY_MS)
+  }
+
+  function writeStorageValueAsync(key, value, callback) {
+    if (!persistentStorage) {
+      if (callback) callback(false)
+      return
+    }
+    let settled = false
+    let guard = null
+    function finish(ok) {
+      if (settled) return
+      settled = true
+      if (guard) clearTimeout(guard)
+      if (callback) callback(ok)
+    }
+    guard = setTimeout(function () {
+      finish(false)
+    }, 2000)
+    try {
+      const result = persistentStorage.set({
+        key: key,
+        value: value || '',
+        success: function () { finish(true) },
+        fail: function () { finish(false) }
+      })
+      if (result && typeof result.then === 'function') {
+        result.then(function () { finish(true) }, function () { finish(false) })
+      }
+    } catch (error) {
+      finish(false)
+    }
+  }
+
+  export default {
+    data: {
+      view: 'intro',
+      versionName: FALLBACK_VERSION,
+      keepScreenOn: false,
+      safeModeEnabled: false,
+      screenSettingMessage: '',
+      settingsReturnView: 'intro',
+      background: BACKGROUND,
+      characterName: '林知夏',
+      avatarText: '夏',
+      relationshipLabel: '恋爱中',
+      affection: 60,
+      stageName: '好感',
+      band: 'high',
+      avatarClass: 'avatar-high',
+      dayStartAffection: 60,
+      dayAffectionDelta: 0,
+      lastActionId: '',
+      sameActionCount: 0,
+      recentActionIds: [],
+      usedToneKeys: [],
+      stageChangeText: '',
+      lastOutcome: '',
+      relationshipMemories: [],
+      memoryCallbackDay: 0,
+      conversationMood: 'steady',
+      moodSeverity: 0,
+      moodTurnsLeft: 0,
+      repairRequired: 0,
+      repairProgress: 0,
+      ignoredMoodTurns: 0,
+      storyMode: 'romance',
+      storyChapter: 1,
+      storyFlags: [],
+      storyNodeId: '',
+      storyNextNodeId: '',
+      storyCompleted: false,
+      mutualConsent: false,
+      hotelEntered: false,
+      hotelDeclined: false,
+      smallDisputeCount: 0,
+      repairCount: 0,
+      ignoredRepairCount: 0,
+      storyEndingId: '',
+      storyEndingShown: false,
+      moodLabel: '',
+      affectionSummary: '',
+      day: 1,
+      nextDay: 2,
+      sceneId: '',
+      sceneLabel: '',
+      phase: 'main',
+      round: 1,
+      maxRounds: 10,
+      counter: '1 / 10',
+      transitionChance: 0.10,
+      transitionsUsed: 0,
+      nightKind: '',
+      nightSourceId: '',
+      nightLabel: '',
+      sceneTheme: 'default',
+      currentAction: '',
+      statusLine: '',
+      chatRounds: [],
+      scrollBottom: 0,
+      actions: [],
+      choiceLocked: false,
+      usedKeys: [],
+      dayComplete: false,
+      daySummary: '',
+      loading: false,
+      characterLoading: false,
+      loadingText: '正在加载场景…',
+      loadError: false,
+      pendingDay: 1,
+      pendingPhase: 'day',
+      retrySceneId: '',
+      retryPendingLoad: null,
+      retryLoadText: '',
+      loadWatchdog: null,
+      consumingPending: false,
+      hasSave: false,
+      saveSummary: '',
+      introClass: 'intro',
+      navClass: 'nav-in',
+      youAnimClass: 'bubble-you-a',
+      herAnimClass: 'bubble-her-a',
+      actionListClass: 'action-list cards-a'
+    },
+
+    // v148：启动路径只做两件小事——读设置（一个几十字节的键）、读存档摘要（约 2KB）。
+    // 版本号延后到打开设置页时再取；遗留键清理延后到进入模式选择后；启动时不排任何定时器、不读文件。
+    onInit() {
+      this.view = 'intro'
+      this.loadSettings()
+      this.applyScreenPreference()
+      this.refreshSaveState()
+    },
+
+    onShow() {
+      this.applyScreenPreference()
+    },
+
+    onRefresh() {
+      this.applyScreenPreference()
+    },
+
+    loadSettings() {
+      const settings = readSettingsData()
+      this.keepScreenOn = settings.keepScreenOn === true
+      this.safeModeEnabled = settings.safeModeEnabled === true
+    },
+
+    applyScreenPreference() {
+      if (this.keepScreenOn) applyKeepScreenOn(true)
+    },
+
+    // v146 动效：切换视图时记下方向，交给样式做入场动画；视图没变就不动（场景切换不重播）。
+    goView(view, dir) {
+      if (this.view === view) return
+      this.navClass = dir === 'back' ? 'nav-back' : dir === 'in' ? 'nav-in' : 'nav-fwd'
+      this.view = view
+    },
+
+    // v148：打开设置页前先把后台静音（停预取、取消排队中的预取读取、取消故事预载与遗留键清理），
+    // 这样设置页里的动画与点击不会被任何后台读取/解析打断。
+    openSettings() {
+      if (this.view !== 'settings') this.settingsReturnView = this.view
+      suspendBackgroundWork()
+      this.versionName = readVersionName()
+      this.goView('settings', 'fwd')
+    },
+
+    closeSettings() {
+      this.goView(this.settingsReturnView || 'intro', 'back')
+    },
+
+    toggleKeepScreenOn() {
+      this.keepScreenOn = !this.keepScreenOn
+      const sent = applyKeepScreenOn(this.keepScreenOn)
+      if (!sent) {
+        this.keepScreenOn = false
+        this.screenSettingMessage = '当前环境不支持屏幕常亮，请在手表中使用。'
+      } else {
+        this.screenSettingMessage = ''
+      }
+      writeSettingsData({
+        keepScreenOn: this.keepScreenOn,
+        safeModeEnabled: this.safeModeEnabled
+      })
+    },
+
+    // v148：安全模式开关只做“同步赋值 + 一次极小的设置写入”。
+    // 不读文件、不解析 JSON、不排定时器、不批量清理存储；开之前先让后台全部静止，
+    // 并把在途的索引/故事读取作废，保证切换后不会再有后台解析把界面拖慢。
+    toggleSafeMode() {
+      suspendBackgroundWork()
+      this.safeModeEnabled = !this.safeModeEnabled
+      LOAD_TOKEN += 1
+      this.clearLoadWatchdog()
+      if (this.safeModeEnabled) {
+        DATA_INDEX_SESSION += 1
+        STORY_SESSION += 1
+        clearTransientDataCaches()
+        DATA_INDEX = null
+        DATA_INDEX_LOADING = false
+        DATA_INDEX_WAITERS = []
+        STORY_DATA = null
+        STORY_LOADING = false
+        STORY_PREFETCH_ONLY = false
+        STORY_WAITERS = []
+        this.screenSettingMessage = '已开启安全模式，下次进入场景只加载基础对话。'
+      } else {
+        this.screenSettingMessage = '已关闭安全模式，下次进入场景时恢复完整内容。'
+      }
+      writeSettingsData({
+        keepScreenOn: this.keepScreenOn,
+        safeModeEnabled: this.safeModeEnabled
+      })
+    },
+
+    openModes() {
+      this.goView('modes', 'fwd')
+      if (!this.safeModeEnabled) {
+        prefetchStoryData()
+        scheduleLegacyCleanup()
+      }
+    },
+
+    backIntro() {
+      suspendBackgroundWork()
+      this.goView('intro', 'back')
+    },
+
+    openTargets() {
+      this.goView('targets', 'fwd')
+    },
+
+    backModes() {
+      this.goView('modes', 'back')
+    },
+
+    refreshSaveState() {
+      const save = readSavedGame()
+      this.hasSave = !!save
+      if (!save) {
+        this.saveSummary = ''
+        this.introClass = 'intro'
+        return
+      }
+      const place = save.phase === 'night'
+        ? (save.nightLabel || '夜晚')
+        : (save.sceneLabel || '')
+      this.saveSummary = '第' + (save.day || 1) + '天 · ' + place + ' · ' + (save.stageName || '普通')
+      this.introClass = 'intro intro-has-save'
+    },
+
+    saveGame() {
+      if (this.loading || this.loadError || this.dayComplete && !this.daySummary) return
+      const snapshot = buildSnapshot(this)
+      if (scheduleSavedGameWrite(snapshot)) {
+        this.hasSave = true
+        this.saveSummary = '第' + this.day + '天 · ' +
+          (this.phase === 'night' ? (this.nightLabel || '夜晚') : this.sceneLabel) +
+          ' · ' + this.stageName
+      }
+    },
+
+    openLoader(sceneId, pending, loadingText) {
+      cancelStaticPreload()
+      ACTION_PICK_TOKEN += 1
+      this.clearLoadWatchdog()
+      const loadText = loadingText || '正在加载场景…'
+      const transferPending = Object.assign({}, pending || {}, {
+        targetScene: sceneId
+      })
+      const savedName = transferPending.save ? transferPending.save.characterName : ''
+      const activeCharacter = savedName || this.characterName || '林知夏'
+      globalRoot().__EVENING_ACTIVE_CHARACTER__ = activeCharacter
+      this.pendingPhase = pending && pending.kind ? pending.kind : this.pendingPhase
+      this.retrySceneId = sceneId
+      this.retryPendingLoad = transferPending
+      this.retryLoadText = loadText
+      this.loading = true
+      this.loadingText = loadText
+      this.loadError = false
+      this.goView('chat', 'fwd')
+      this.statusLine = loadText
+      this.actions = []
+      CURRENT_SCENE = null
+      HOTEL_DATA = null
+      evictCachePrefix('scenes/')
+      const self = this
+      const token = LOAD_TOKEN + 1
+      LOAD_TOKEN = token
+      if (this.safeModeEnabled) {
+        this.enterSafeMode(sceneId, transferPending)
+        return
+      }
+      this.loadWatchdog = setTimeout(function () {
+        if (token !== LOAD_TOKEN) return
+        if (!self.loading || self.loadError) return
+        self.loading = true
+        self.loadError = true
+        self.loadingText = '加载超时，请重试'
+      }, LOAD_TIMEOUT_MS)
+      loadSceneMeta(sceneId, function (scene) {
+        if (token !== LOAD_TOKEN) return
+        self.clearLoadWatchdog()
+        const fail = function (message) {
+          self.failLoadState(message)
+        }
+        if (!scene) {
+          fail('场景数据读取失败，请重试')
+          return
+        }
+        if (
+          transferPending.targetScene &&
+          transferPending.targetScene !== 'hotel' &&
+          scene.id &&
+          scene.id !== transferPending.targetScene
+        ) {
+          fail('场景与请求不一致，请重试')
+          return
+        }
+        if (transferPending.kind === 'day' && typeof transferPending.day !== 'number') {
+          fail('日程数据不完整，请重试')
+          return
+        }
+        if (transferPending.kind === 'night' && (!transferPending.outcome || !transferPending.outcome.id)) {
+          fail('夜晚数据不完整，请重试')
+          return
+        }
+        if (transferPending.kind === 'continue' && !transferPending.save) {
+          fail('存档数据不完整，请重试')
+          return
+        }
+        self.retrySceneId = ''
+        self.retryPendingLoad = null
+        self.retryLoadText = ''
+        self.loading = false
+        self.loadError = false
+        if (transferPending.kind === 'day') {
+          self.applyDay(transferPending.day, scene)
+        } else if (transferPending.kind === 'transition') {
+          self.applyLoadedTransition(scene, transferPending)
+        } else if (transferPending.kind === 'night') {
+          self.applyLoadedNight(scene, transferPending)
+        } else if (transferPending.kind === 'continue') {
+          self.applySavedGame(transferPending.save, scene)
+        } else {
+          self.failLoadState('场景加载失败')
+        }
+      })
+    },
+
+    clearLoadWatchdog() {
+      if (!this.loadWatchdog) return
+      clearTimeout(this.loadWatchdog)
+      this.loadWatchdog = null
+    },
+
+    failLoadState(message) {
+      this.clearLoadWatchdog()
+      this.loading = true
+      this.loadError = true
+      this.loadingText = message
+    },
+
+    enterSafeMode(sceneId, pending) {
+      this.clearLoadWatchdog()
+      if (!pending) {
+        this.loading = false
+        this.loadError = false
+        this.statusLine = '基础对话模式 · 扩展内容已跳过'
+        return
+      }
+      const safeScene = Object.assign({}, SAFE_SCENE, {
+        id: sceneId === 'hotel' ? 'home' : (sceneId || 'home')
+      })
+      this.loading = false
+      this.loadError = false
+      this.statusLine = '基础对话模式 · 扩展内容已跳过'
+      if (pending.kind === 'day') {
+        this.applyDay(pending.day, safeScene)
+      } else if (pending.kind === 'transition') {
+        this.applyLoadedTransition(safeScene, pending)
+      } else if (pending.kind === 'continue') {
+        const save = Object.assign({}, pending.save || {})
+        if (save.phase === 'night') {
+          save.phase = 'main'
+          save.nightKind = ''
+          save.nightSourceId = ''
+          save.nightLabel = ''
+          save.round = 1
+          save.counter = '1 / 10'
+          save.sceneId = 'home'
+          save.sceneLabel = '基础对话'
+        }
+        this.applySavedGame(save, safeScene)
+      } else if (pending.kind === 'night') {
+        this.applyLoadedNight(safeScene, {
+          kind: 'night',
+          outcome: { id: 'parent' },
+          outcomeLine: '夜深了，今天先聊到这里。',
+          notice: '',
+          useHotel: false
+        })
+      }
+      this.statusLine = '基础对话模式 · 扩展内容已跳过'
+    },
+
+    applyLoadedTransition(scene, pending) {
+      CURRENT_SCENE = scene
+      this.sceneId = scene.id
+      this.sceneLabel = scene.name
+      this.sceneTheme = scene.id || 'default'
+      this.resetConversationMood()
+      this.transitionsUsed = this.transitionsUsed + 1
+      this.transitionChance = Math.max(
+        STORY.balance.minTransitionChance,
+        this.transitionChance - STORY.balance.transitionStep
+      )
+      this.updateAffectionDisplay()
+      this.finishMainRound(
+        pending.label,
+        pending.response,
+        this.storyLineByKind('scene_bridge') || randomLine(scene.transitions),
+        pending.tone,
+        pending.memory,
+        pending.voice
+      )
+    },
+
+    applyLoadedNight(scene, pending) {
+      const useHotel = pending.outcome.id === 'hotel'
+      setLoadedScene(scene, useHotel)
+
+      this.phase = 'night'
+      this.sceneTheme = useHotel ? 'hotel' : (scene && scene.id ? scene.id : 'home')
+      this.resetConversationMood()
+      this.round = 1
+      this.maxRounds = 10
+      this.counter = '1 / 10'
+      this.usedKeys = []
+      this.currentAction = ''
+      this.recentActionIds = []
+      this.dayComplete = false
+      this.daySummary = ''
+      this.affectionSummary = ''
+      this.loading = false
+      this.loadError = false
+
+      if (useHotel) {
+        this.nightKind = 'hotel'
+        this.nightSourceId = 'hotel'
+        this.nightLabel = '酒店'
+      } else if (pending.outcome.id === 'her_home') {
+        this.nightKind = 'call'
+        this.nightSourceId = 'home'
+        this.nightLabel = '电话陪伴'
+      } else {
+        this.nightKind = 'home'
+        this.nightSourceId = 'home'
+        this.nightLabel = pending.outcome.id === 'her_empty' ? '她的家' : '你的家'
+      }
+
+      this.updateAffectionDisplay()
+      this.addRound('', pending.outcomeLine, pending.notice || '', '', '')
+      this.buildActions()
+      this.saveGame()
+    },
+
+    continueGame() {
+      if (this.loading && !this.loadError) return
+      const save = readSavedGame()
+      if (!save) {
+        this.refreshSaveState()
+        return
+      }
+      clearTransientDataCaches()
+      let sceneId = save.sceneId || 'home'
+      if (save.phase === 'night') {
+        const savedAffection = typeof save.affection === 'number' ? save.affection : 60
+        const isHotelNight = isHotelNightSave(save)
+        if (savedAffection < 60) {
+          save.sceneId = 'home'
+          save.nightKind = 'call'
+          save.nightSourceId = 'home'
+          save.nightLabel = '电话陪伴'
+        }
+        sceneId = isHotelNight && savedAffection >= 60 ? 'hotel' : 'home'
+      }
+      this.pendingPhase = 'continue'
+      this.loading = true
+      this.loadError = false
+      this.loadingText = '正在恢复存档…'
+      this.goView('chat', 'fwd')
+      this.statusLine = this.loadingText
+      this.actions = []
+      const self = this
+      if (this.safeModeEnabled) {
+        this.openLoader(sceneId, { kind: 'continue', save: save }, '正在恢复存档…')
+        return
+      }
+      ensureStoryData(function (story) {
+        if (!story) {
+          self.failLoadState('剧情数据读取失败，请重试')
+          return
+        }
+        self.openLoader(sceneId, { kind: 'continue', save: save }, '正在恢复存档…')
+      })
+    },
+
+    applySavedGame(save, scene) {
+      const isHotelNight = isHotelNightSave(save)
+      setLoadedScene(scene, isHotelNight)
+      try {
+        restoreSnapshot(this, save, scene)
+        this.updateMoodLabel()
+        this.loading = false
+        this.loadError = false
+        this.updateAffectionDisplay()
+        this.actions = []
+        if (!this.dayComplete) this.buildActions()
+        this.scrollToBottom()
+      } catch (error) {
+        this.loading = true
+        this.loadError = true
+        this.loadingText = '存档恢复失败'
+      }
+    },
+
+    startRomance() {
+      this.startCharacter('romance', '林知夏')
+    },
+
+    startChase(name) {
+      this.startCharacter('pursue', name)
+    },
+
+    // 两个入口共用：恋爱模式固定林知夏/默认恋爱，追求模式按传入角色初始化。
+    // 这里不再同步解码语气池：点击时用不到它，进对话后的静态预载会从流当前位置按拍定量推进。
+    startCharacter(mode, name) {
+      if (this.loading && !this.loadError) return
+      this.characterName = name
+      this.avatarText = mode === 'romance' ? '夏' : name.slice(0, 1)
+      this.relationshipLabel = mode === 'romance' ? '恋爱中' : '正在追求'
+      STATIC_CHARACTER_DATA = {}
+      globalRoot().__EVENING_ACTIVE_CHARACTER__ = name
+      this.setStartingAffection(name)
+      this.resetStoryState(mode)
+      clearTransientDataCaches()
+      this.choiceLocked = false
+      this.dayComplete = false
+      this.daySummary = ''
+      this.startDay(1)
+    },
+
+    resetStoryState(mode) {
+      this.storyMode = mode === 'pursue' ? 'pursue' : 'romance'
+      this.storyChapter = 1
+      this.storyFlags = []
+      this.storyNodeId = this.storyMode === 'pursue'
+        ? 'pursue_ch1_day1'
+        : 'romance_ch1_day1'
+      this.storyNextNodeId = ''
+      this.storyCompleted = false
+      this.mutualConsent = false
+      this.hotelEntered = false
+      this.hotelDeclined = false
+      this.smallDisputeCount = 0
+      this.repairCount = 0
+      this.ignoredRepairCount = 0
+      this.storyEndingId = ''
+      this.storyEndingShown = false
+    },
+
+    storyNodeById(nodeId) {
+      const data = readStoryData()
+      if (!data || !nodeId) return null
+      for (let i = 0; i < data.nodes.length; i++) {
+        if (data.nodes[i].id === nodeId) return data.nodes[i]
+      }
+      return null
+    },
+
+    currentStoryNode() {
+      if (this.storyCompleted) return this.storyNodeById('daily_loop')
+      return this.storyNodeById(this.storyNodeId) || this.storyNodeById('daily_loop')
+    },
+
+    storyLineByPrefix(prefix) {
+      const data = readStoryData()
+      if (!data || !prefix) return ''
+      const matches = []
+      const marker = prefix + '_'
+      for (let i = 0; i < data.lines.length; i++) {
+        if (data.lines[i].id.indexOf(marker) === 0) {
+          matches.push(data.lines[i].text)
+        }
+      }
+      if (!matches.length && prefix === 'story_end_distant_open') {
+        for (let i = 0; i < data.lines.length; i++) {
+          if (data.lines[i].id.indexOf('ending_distant_text_') === 0) {
+            matches.push(data.lines[i].text)
+          }
+        }
+      }
+      return matches.length ? randomLine(matches) : ''
+    },
+
+    // v149：结局余韵按编号顺序整段取出（_001、_002…），不参与随机；用于结局之后的连续几拍。
+    storyLinesByOrderedPrefix(prefix) {
+      const data = readStoryData()
+      if (!data || !prefix) return []
+      const marker = prefix + '_'
+      const found = []
+      for (let i = 0; i < data.lines.length; i += 1) {
+        const id = data.lines[i].id
+        if (id.indexOf(marker) !== 0) continue
+        const order = parseInt(id.slice(marker.length), 10)
+        if (order > 0) found.push({ order: order, text: data.lines[i].text })
+      }
+      found.sort(function (a, b) { return a.order - b.order })
+      const result = []
+      for (let i = 0; i < found.length; i += 1) result.push(found[i].text)
+      return result
+    },
+
+    storyLineByKind(kind) {
+      const data = readStoryData()
+      if (!data || !kind) return ''
+      const matches = []
+      for (let i = 0; i < data.lines.length; i++) {
+        if (data.lines[i].kind === kind) matches.push(data.lines[i].text)
+      }
+      return matches.length ? randomLine(matches) : ''
+    },
+
+    addStoryFlag(flag) {
+      if (!flag) return
+      const flags = Array.isArray(this.storyFlags) ? this.storyFlags.slice() : []
+      if (flags.indexOf(flag) < 0) flags.push(flag)
+      this.storyFlags = flags
+    },
+
+    hasStoryFlag(flag) {
+      return (this.storyFlags || []).indexOf(flag) >= 0
+    },
+
+    storyNodeMatches(node, dayNumber) {
+      if (!node) return false
+      if ((node.modes || []).indexOf(this.storyMode) < 0) return false
+      const characters = node.characters || []
+      if (characters.indexOf('any') < 0 && characters.indexOf(this.characterName) < 0) {
+        return false
+      }
+      if (dayNumber < (node.min_day || 1) || dayNumber > (node.max_day || 999)) {
+        return false
+      }
+      const preconditions = node.preconditions || {}
+      const bands = preconditions.band || []
+      if (bands.length && bands.indexOf(this.band) < 0) return false
+      const moods = preconditions.mood || []
+      if (moods.length && moods.indexOf(this.conversationMood) < 0) return false
+      const required = preconditions.required_flags || []
+      for (let i = 0; i < required.length; i++) {
+        if (!this.hasStoryFlag(required[i])) return false
+      }
+      const forbidden = preconditions.forbidden_flags || []
+      for (let i = 0; i < forbidden.length; i++) {
+        if (this.hasStoryFlag(forbidden[i])) return false
+      }
+      return true
+    },
+
+    selectStoryNodeForDay(dayNumber) {
+      const data = readStoryData()
+      if (!data) return
+      if (this.storyCompleted) {
+        this.storyNodeId = 'daily_loop'
+        return
+      }
+      if (this.storyNextNodeId) {
+        this.storyNodeId = this.storyNextNodeId
+        this.storyNextNodeId = ''
+        return
+      }
+      if (dayNumber === 1) {
+        this.storyNodeId = data.graph.entry_nodes[this.storyMode] || 'daily_loop'
+        return
+      }
+      const current = this.storyNodeById(this.storyNodeId)
+      if (current) return
+      const candidates = data.nodes.filter(function (node) {
+        return this.storyNodeMatches(node, dayNumber)
+      }, this)
+      candidates.sort(function (left, right) {
+        return (right.chapter || 0) - (left.chapter || 0)
+      })
+      this.storyNodeId = candidates.length ? candidates[0].id : 'daily_loop'
+    },
+
+    storySceneCandidates(node) {
+      if (!node || !Array.isArray(node.scene_candidates) || !node.scene_candidates.length) {
+        return STORY.scenes.slice()
+      }
+      const result = []
+      for (let i = 0; i < node.scene_candidates.length; i++) {
+        const candidate = node.scene_candidates[i]
+        const scene = STORY.scenes.filter(function (item) {
+          return item.id === candidate.scene
+        })[0]
+        if (scene) {
+          result.push({ scene: scene, weight: Math.max(1, candidate.weight || 1) })
+        }
+      }
+      return result.length ? result : STORY.scenes.slice()
+    },
+
+    pickStoryScene() {
+      const choices = this.storySceneCandidates(this.currentStoryNode())
+      if (!choices.length) {
+        return STORY.scenes[Math.floor(Math.random() * STORY.scenes.length)]
+      }
+      if (choices[0] && choices[0].scene) {
+        let total = 0
+        for (let i = 0; i < choices.length; i++) total += choices[i].weight
+        let cursor = Math.random() * total
+        for (let i = 0; i < choices.length; i++) {
+          cursor -= choices[i].weight
+          if (cursor <= 0) return choices[i].scene
+        }
+        return choices[choices.length - 1].scene
+      }
+      return choices[Math.floor(Math.random() * choices.length)]
+    },
+
+    applyStoryEffects(node) {
+      if (!node || !node.effects) return
+      const effects = node.effects
+      const flags = effects.set_flags || []
+      for (let i = 0; i < flags.length; i++) this.addStoryFlag(flags[i])
+      if (typeof effects.chapter_delta === 'number') {
+        this.storyChapter = Math.max(1, this.storyChapter + effects.chapter_delta)
+      }
+    },
+
+    storyWhenMatches(when, dayNumber) {
+      const condition = when || {}
+      const checkDay = typeof dayNumber === 'number' ? dayNumber : this.day
+      if (typeof condition.affection_min === 'number' && this.affection < condition.affection_min) {
+        return false
+      }
+      if (typeof condition.affection_max === 'number' && this.affection > condition.affection_max) {
+        return false
+      }
+      if (typeof condition.day_min === 'number' && checkDay < condition.day_min) return false
+      if (typeof condition.repairProgress_min === 'number' &&
+          this.repairCount < condition.repairProgress_min) return false
+      if (typeof condition.ignoredMoodTurns_min === 'number' &&
+          this.ignoredRepairCount < condition.ignoredMoodTurns_min) return false
+      if (typeof condition.smallDisputeCount_min === 'number' &&
+          this.smallDisputeCount < condition.smallDisputeCount_min) return false
+      return true
+    },
+
+    resolveStoryEnding(node) {
+      if (this.storyEndingId) return null
+      if (this.day < 9 && (!node || (node.chapter || 0) < 5)) return null
+      const data = readStoryData()
+      if (!data || !data.endings || !Array.isArray(data.endings.endings)) return null
+      const endings = data.endings.endings
+      if (node && node.id.indexOf('end_distant_') === 0) {
+        const distant = endings.filter(function (ending) {
+          return ending.id === 'ending_distant'
+        })[0]
+        if (distant &&
+            this.affection >= (distant.min_affection || 0) &&
+            this.affection <= (distant.max_affection || 100)) {
+          return distant
+        }
+      }
+      const order = data.endings.evaluation_order || []
+      const ordered = []
+      for (let i = 0; i < order.length; i++) {
+        const ending = endings.filter(function (item) {
+          return item.id === order[i]
+        })[0]
+        if (ending) ordered.push(ending)
+      }
+      for (let i = 0; i < ordered.length; i++) {
+        const ending = ordered[i]
+        if (ending.character && ending.character !== 'any' &&
+            ending.character !== this.characterName) continue
+        if (this.affection < (ending.min_affection || 0) ||
+            this.affection > (ending.max_affection || 100)) continue
+        if ((ending.allowed_bands || []).indexOf(this.band) < 0) continue
+        if ((ending.required_mood || []).indexOf(this.conversationMood) < 0) continue
+        const required = ending.required_story_flags || []
+        let valid = true
+        for (let j = 0; j < required.length; j++) {
+          if (!this.hasStoryFlag(required[j])) valid = false
+        }
+        const forbidden = ending.forbidden_flags || []
+        for (let j = 0; j < forbidden.length; j++) {
+          if (this.hasStoryFlag(forbidden[j])) valid = false
+        }
+        if (valid) return ending
+      }
+      const dailyEnding = endings.filter(function (ending) {
+        return ending.id === 'ending_daily'
+      })[0]
+      if (dailyEnding) return dailyEnding
+      return null
+    },
+
+    advanceStoryAfterDay() {
+      if (this.storyCompleted) return
+      const node = this.currentStoryNode()
+      if (!node || node.id === 'daily_loop') return
+      this.applyStoryEffects(node)
+      let nextId = node.fallback_node || 'daily_loop'
+      const nextNodes = node.next_nodes || []
+      for (let i = 0; i < nextNodes.length; i++) {
+        if (this.storyWhenMatches(nextNodes[i].when, this.day + 1)) {
+          nextId = nextNodes[i].node
+          break
+        }
+      }
+      const ending = this.resolveStoryEnding(node)
+      if (ending) {
+        this.storyEndingId = ending.id
+        nextId = ending.after_ending_node || 'daily_loop'
+        if (!this.storyEndingShown) {
+          const endingLine = this.storyLineByPrefix(ending.ending_text) || ending.description || ''
+          this.addRound('', endingLine, '剧情结局 · ' + ending.title, '', '')
+          // v149：结局余韵（数据驱动）。ending.epilogue_text 下按 _001、_002… 顺序追加几拍，
+          // 第一拍带“尾声”小注；未配置 epilogue_text 的结局保持原样，不加任何内容。
+          const epilogueLines = this.storyLinesByOrderedPrefix(ending.epilogue_text)
+          for (let e = 0; e < epilogueLines.length; e += 1) {
+            this.addRound('', epilogueLines[e], e === 0 ? '尾声' : '', '', '')
+          }
+          this.storyEndingShown = true
+        }
+      } else {
+        const summary = this.storyLineByKind('daily_summary')
+        if (summary) this.addRound('', summary, '今日小结', '', '')
+      }
+      this.storyNextNodeId = nextId
+      if (nextId === 'daily_loop') this.storyCompleted = true
+    },
+
+    applyStoryActionPolicy(ids) {
+      if (this.phase !== 'main') return ids
+      const node = this.currentStoryNode()
+      if (!node || node.id === 'daily_loop') return ids
+      const forbidden = node.forbidden_actions || []
+      const preferred = node.preferred_actions || []
+      const allowed = this.band === 'high' ? ALL_MAIN_ACTIONS : SAFE_ACTIONS
+      const result = ids.filter(function (id) {
+        return forbidden.indexOf(id) < 0 && allowed.indexOf(id) >= 0
+      })
+      const preferredPool = []
+      for (let i = 0; i < preferred.length; i++) {
+        if (preferred[i] && forbidden.indexOf(preferred[i]) < 0 &&
+            allowed.indexOf(preferred[i]) >= 0) {
+          preferredPool.push(preferred[i])
+        }
+      }
+      let preferredId = ''
+      if (!result.some(function (id) { return preferredPool.indexOf(id) >= 0 })) {
+        const preferredSeed = [
+          this.day,
+          this.round,
+          this.sceneId,
+          node.id
+        ].join(':')
+        preferredId = preferredPool[stableHash(preferredSeed) % preferredPool.length] || ''
+      }
+      if (preferredId) {
+        if (result.length >= 3) result[2] = preferredId
+        else result.push(preferredId)
+      }
+      for (let i = 0; i < allowed.length && result.length < 3; i++) {
+        if (forbidden.indexOf(allowed[i]) < 0 && result.indexOf(allowed[i]) < 0) {
+          result.push(allowed[i])
+        }
+      }
+      return result.filter(function (id, index) {
+        return result.indexOf(id) === index
+      }).slice(0, 3)
+    },
+
+    setStartingAffection(name) {
+      const affectionConfig = STORY.affection || {}
+      const starts = affectionConfig.start || {}
+      this.affection = typeof starts[name] === 'number' ? starts[name] : 40
+      this.dayStartAffection = this.affection
+      this.dayAffectionDelta = 0
+      this.lastActionId = ''
+      this.sameActionCount = 0
+      this.recentActionIds = []
+      this.usedToneKeys = []
+      this.stageChangeText = ''
+      this.lastOutcome = ''
+      this.relationshipMemories = []
+      this.memoryCallbackDay = 0
+      this.resetConversationMood()
+      this.affectionSummary = ''
+      this.updateAffectionDisplay()
+    },
+
+    startDay(dayNumber) {
+      if (this.loading && !this.loadError) return
+      this.loading = true
+      this.loadError = false
+      this.loadingText = '正在准备…'
+      this.goView('chat', 'fwd')
+      this.statusLine = this.loadingText
+      this.actions = []
+      this.pendingDay = dayNumber
+      this.pendingPhase = 'day'
+      const self = this
+      if (this.safeModeEnabled) {
+        this.selectStoryNodeForDay(dayNumber)
+        const target = this.pickStoryScene()
+        this.openLoader(
+          target.id,
+          { kind: 'day', day: dayNumber, targetId: target.id },
+          '正在前往' + target.name + '…'
+        )
+        return
+      }
+      ensureStoryData(function (story) {
+        if (!story) {
+          self.failLoadState('剧情数据读取失败，请重试')
+          return
+        }
+        self.selectStoryNodeForDay(dayNumber)
+        const target = self.pickStoryScene()
+        if (!target) {
+          self.failLoadState('场景数据读取失败，请重试')
+          return
+        }
+        self.openLoader(
+          target.id,
+          { kind: 'day', day: dayNumber, targetId: target.id },
+          '正在前往' + target.name + '…'
+        )
+      })
+    },
+
+    // 新一天与读档共用的单日状态初始化；具体取值由调用方决定，
+    // 两个分支各自的默认值、夜间推导和边界处理保持不变。
+    applyDayState(values) {
+      this.day = values.day
+      this.nextDay = values.nextDay
+      this.sceneId = values.sceneId
+      this.sceneLabel = values.sceneLabel
+      this.sceneTheme = values.sceneTheme
+      this.phase = values.phase
+      this.round = values.round
+      this.maxRounds = values.maxRounds
+      this.counter = values.counter
+      this.transitionChance = values.transitionChance
+      this.transitionsUsed = values.transitionsUsed
+      this.nightKind = values.nightKind
+      this.nightSourceId = values.nightSourceId
+      this.nightLabel = values.nightLabel
+      this.currentAction = values.currentAction
+      this.chatRounds = values.chatRounds
+    },
+
+    applyDay(dayNumber, scene) {
+      CURRENT_SCENE = scene
+      this.applyDayState({
+        day: dayNumber,
+        nextDay: dayNumber + 1,
+        sceneId: scene.id,
+        sceneLabel: scene.name,
+        sceneTheme: scene.id || 'default',
+        phase: 'main',
+        round: 1,
+        maxRounds: 10,
+        counter: '1 / 10',
+        transitionChance: 0.10,
+        transitionsUsed: 0,
+        nightKind: '',
+        nightSourceId: '',
+        nightLabel: '',
+        currentAction: '',
+        chatRounds: []
+      })
+      this.scrollBottom = 0
+      this.dayStartAffection = this.affection
+      this.dayAffectionDelta = 0
+      this.lastActionId = ''
+      this.sameActionCount = 0
+      this.recentActionIds = []
+      this.usedToneKeys = []
+      this.stageChangeText = ''
+      this.lastOutcome = ''
+      this.resetConversationMood()
+      this.affectionSummary = ''
+      this.updateAffectionDisplay()
+      const node = this.currentStoryNode()
+      const storyOpening = node ? this.storyLineByPrefix(node.opening_text) : ''
+      const opening = storyOpening ||
+        scene.open ||
+        '晚风从你们之间吹过去，周围安静下来。'
+      const storyNote = node && node.id !== 'daily_loop'
+        ? '第' + (node.chapter || this.storyChapter) + '章 · ' + (node.title || '')
+        : ''
+      this.addRound('', opening, storyNote, '', '', false)
+      this.usedKeys = []
+      this.dayComplete = false
+      this.daySummary = ''
+      this.loading = false
+      this.loadError = false
+      this.goView('chat', 'fwd')
+      this.buildActions()
+    },
+
+    buildActions() {
+      if (this.dayComplete || this.loading) return
+      const rawIds = this.actionIdsForRound()
+      const ids = this.applyStoryActionPolicy(rawIds)
+      const keys = ['A', 'B', 'C']
+      this.actions = ids.map(function (id, index) {
+        const action = this.phase === 'night' && this.nightKind === 'hotel'
+          ? HOTEL_ACTION_BY_ID[id]
+          : ACTION_BY_ID[id]
+        return {
+          key: keys[index],
+          id: id,
+          label: action ? action.label : id,
+          tag: this.phase === 'night' ? '夜间' : '第' + this.round + '轮',
+          pressed: false
+        }
+      }, this)
+      CARDS_FLIP = !CARDS_FLIP
+      this.actionListClass = CARDS_FLIP ? 'action-list cards-a' : 'action-list cards-b'
+      this.choiceLocked = false
+      scheduleStaticPreload(this)
+    },
+
+    updateAffectionDisplay() {
+      const config = STORY.affection || {}
+      const stages = config.stages || []
+      const bands = config.bands || []
+      let stage = stages[0] || { name: '普通' }
+      for (let i = 0; i < stages.length; i++) {
+        if (this.affection >= stages[i].min) stage = stages[i]
+      }
+      let band = bands[0] || { id: 'low' }
+      for (let i = 0; i < bands.length; i++) {
+        if (this.affection >= bands[i].min && this.affection <= bands[i].max) band = bands[i]
+      }
+      this.stageName = stage.name
+      this.band = band.id
+      this.avatarClass = band.id === 'high'
+        ? 'avatar-high'
+        : band.id === 'low' ? 'avatar-low' : 'avatar-cold'
+      this.updateStatusLine()
+    },
+
+    updateStatusLine() {
+      const stage = this.stageName || ''
+      if (this.phase === 'night') {
+        this.statusLine = '第' + this.day + '天 · ' + (this.nightLabel || '夜晚') + ' · ' + stage
+      } else {
+        this.statusLine = '第' + this.day + '天 · ' + (this.sceneLabel || '') + ' · ' + stage
+      }
+    },
+
+    applyAffection(actionId) {
+      const config = STORY.affection || {}
+      const rules = config.actionDeltas || {}
+      const rule = rules[actionId]
+      if (!rule) {
+        return { delta: 0, stageChanged: false, fromStage: this.stageName, toStage: this.stageName }
+      }
+
+      let delta = typeof rule.min === 'number' && this.affection < rule.min
+        ? rule.low
+        : rule.delta
+      if (this.lastActionId === actionId) {
+        this.sameActionCount = this.sameActionCount + 1
+      } else {
+        this.lastActionId = actionId
+        this.sameActionCount = 1
+      }
+      if (delta > 0 && this.sameActionCount === 2) {
+        const second = config.diminishing ? config.diminishing.second : 0.5
+        delta = Math.floor(delta * second)
+      } else if (delta > 0 && this.sameActionCount >= 3) {
+        delta = config.diminishing ? config.diminishing.third : 0
+      }
+
+      const before = this.affection
+      const fromStage = this.stageName
+      this.affection = Math.max(0, Math.min(100, this.affection + delta))
+      const actual = this.affection - before
+      this.dayAffectionDelta = this.dayAffectionDelta + actual
+      this.updateAffectionDisplay()
+      const stageChanged = fromStage !== this.stageName
+      if (stageChanged) {
+        this.stageChangeText = '关系阶段：' + fromStage + ' → ' + this.stageName + '。'
+      }
+      return {
+        delta: actual,
+        stageChanged: stageChanged,
+        fromStage: fromStage,
+        toStage: this.stageName
+      }
+    },
+
+    resetConversationMood() {
+      this.conversationMood = 'steady'
+      this.moodSeverity = 0
+      this.moodTurnsLeft = 0
+      this.repairRequired = 0
+      this.repairProgress = 0
+      this.ignoredMoodTurns = 0
+      this.moodLabel = ''
+    },
+
+    setConversationMood(mood, severity, turnsLeft, repairRequired) {
+      this.conversationMood = mood
+      this.moodSeverity = severity
+      this.moodTurnsLeft = turnsLeft
+      this.repairRequired = repairRequired
+      this.repairProgress = 0
+      this.ignoredMoodTurns = 0
+      this.updateMoodLabel()
+    },
+
+    updateMoodLabel() {
+      if (this.conversationMood === 'open') {
+        this.moodLabel = '她明显放松了一点'
+      } else if (this.conversationMood === 'guarded') {
+        if (this.repairProgress > 0) {
+          this.moodLabel = '她的语气松动了一点'
+        } else {
+          this.moodLabel = this.moodSeverity >= 2
+            ? '她仍在等你解释'
+            : '她还有些介意'
+        }
+      } else {
+        this.moodLabel = ''
+      }
+    },
+
+    isRepairAction(actionId) {
+      return REPAIR_ACTIONS.indexOf(actionId) >= 0
+    },
+
+    characterScenePool() {
+      const combined = this.characterPreferenceIds().concat(
+        SCENE_ACTION_POOLS[this.sceneId] || []
+      )
+      return combined.filter(function (id, index) {
+        return combined.indexOf(id) === index
+      })
+    },
+
+    applyMoodPenalty(points) {
+      if (!points) return 0
+      const before = this.affection
+      const fromStage = this.stageName
+      this.affection = Math.max(0, this.affection - points)
+      const actual = this.affection - before
+      this.dayAffectionDelta = this.dayAffectionDelta + actual
+      this.updateAffectionDisplay()
+      if (fromStage !== this.stageName) {
+        this.stageChangeText = '关系阶段：' + fromStage + ' → ' + this.stageName + '。'
+      }
+      return actual
+    },
+
+    resolveMoodAfterAction(actionId, result) {
+      const previousMood = this.conversationMood
+      let feedbackKey = ''
+      let penaltyDelta = 0
+
+      if (previousMood === 'guarded') {
+        if (this.isRepairAction(actionId)) {
+          this.repairProgress = this.repairProgress + 1
+          feedbackKey = 'repair_success'
+        } else {
+          const penalty = this.ignoredMoodTurns === 0 ? 1 : 2
+          penaltyDelta = this.applyMoodPenalty(penalty)
+          this.ignoredMoodTurns = this.ignoredMoodTurns + 1
+          this.ignoredRepairCount = this.ignoredRepairCount + 1
+          feedbackKey = 'repair_ignored'
+        }
+        this.moodTurnsLeft = Math.max(0, this.moodTurnsLeft - 1)
+        if (
+          this.repairProgress >= this.repairRequired ||
+          this.moodTurnsLeft <= 0
+        ) {
+          if (this.repairProgress >= this.repairRequired) {
+            this.repairCount = this.repairCount + 1
+            this.addStoryFlag('trust_rebuilt')
+          }
+          this.resetConversationMood()
+        } else {
+          this.updateMoodLabel()
+        }
+        return { feedbackKey: feedbackKey, penaltyDelta: penaltyDelta }
+      }
+
+      const negative = result.delta < 0 || this.band === 'cold'
+      if (negative) {
+        const severe = Math.abs(result.delta) >= 3 || this.band === 'cold'
+        if (previousMood !== 'guarded') {
+          this.smallDisputeCount = this.smallDisputeCount + 1
+          this.addStoryFlag('had_dispute')
+        }
+        this.setConversationMood(
+          'guarded',
+          severe ? 2 : 1,
+          severe ? 2 : 1,
+          severe ? 2 : 1
+        )
+        feedbackKey = severe ? 'guarded_severe' : 'guarded_mild'
+      } else if (result.delta >= 3 || result.stageChanged) {
+        this.setConversationMood('open', 0, 1, 0)
+        feedbackKey = 'open'
+      } else {
+        this.resetConversationMood()
+      }
+      return { feedbackKey: feedbackKey, penaltyDelta: penaltyDelta }
+    },
+
+    pickMoodLine(key) {
+      if (!key) return ''
+      const lines = sceneMoodLines(this.sceneId, key)
+      if (!lines || !lines.length) return ''
+      return randomLine(lines)
+    },
+
+    memoryCategoryForAction(actionId) {
+      if (actionId === 'a17' || actionId === 'a22' || actionId === 'a23') {
+        return 'relationship'
+      }
+      if (actionId === 'a24') return 'future'
+      if (actionId === 'a28' || actionId === 'a29' || actionId === 'a30') {
+        return 'closing'
+      }
+      const riskyActions = STORY.affection.riskyActions || []
+      if (riskyActions.indexOf(actionId) >= 0) return 'intimate'
+      if (CALM_ACTIONS.indexOf(actionId) >= 0) return 'calm'
+      return 'daily'
+    },
+
+    hasPreviousDayRelationshipMemory() {
+      const memories = Array.isArray(this.relationshipMemories)
+        ? this.relationshipMemories
+        : []
+      for (let i = memories.length - 1; i >= 0; i--) {
+        if (memories[i].day === this.day - 1) {
+          return memories[i].category === 'relationship'
+        }
+      }
+      return false
+    },
+
+    pickMemoryCallback(actionId) {
+      if (this.memoryCallbackDay === this.day) return ''
+      const memories = Array.isArray(this.relationshipMemories)
+        ? this.relationshipMemories
+        : []
+      const category = this.memoryCategoryForAction(actionId)
+      let matches = memories.filter(function (memory) {
+        return memory.day < this.day && memory.category === category
+      }, this)
+      if (!matches.length && category === 'calm') {
+        matches = memories.filter(function (memory) {
+          return memory.day < this.day && memory.negative === true
+        }, this)
+      }
+      if (!matches.length) return ''
+      const memory = matches[matches.length - 1]
+      const poolKey = memory.negative ? 'negative' : memory.category
+      const lines = MEMORY_CALLBACKS[poolKey]
+      if (!lines || !lines.length) return ''
+      this.memoryCallbackDay = this.day
+      return randomLine(lines)
+    },
+
+    rememberMainAction(actionId, result) {
+      const category = this.memoryCategoryForAction(actionId)
+      const negative = result.delta < 0 || this.band === 'cold'
+      const categoryScore = {
+        daily: 5,
+        calm: 15,
+        closing: 18,
+        future: 25,
+        intimate: 30,
+        relationship: 35
+      }
+      let score = categoryScore[category] || 5
+      score += Math.abs(result.delta) * 4
+      if (negative) score += 40
+      if (result.stageChanged) score += 50
+      const memory = {
+        day: this.day,
+        sceneId: this.sceneId,
+        actionId: actionId,
+        category: category,
+        negative: negative,
+        delta: result.delta,
+        score: score
+      }
+      const memories = Array.isArray(this.relationshipMemories)
+        ? this.relationshipMemories.slice()
+        : []
+      let sameDayIndex = -1
+      for (let i = memories.length - 1; i >= 0; i--) {
+        if (memories[i].day === this.day) {
+          sameDayIndex = i
+          if (memories[i].score > score) return
+          memories.splice(i, 1)
+          break
+        }
+      }
+      if (sameDayIndex < 0 && memories.length >= 7) {
+        memories.sort(function (left, right) {
+          return (left.day || 0) - (right.day || 0)
+        })
+        memories.shift()
+      }
+      memories.push(memory)
+      memories.sort(function (left, right) {
+        return (left.day || 0) - (right.day || 0)
+      })
+      this.relationshipMemories = memories.slice(-7)
+    },
+
+    characterPreferenceIds() {
+      return CHARACTER_PROFILES[this.characterName] || []
+    },
+
+    pickCharacterVoice(actionId) {
+      if (this.phase !== 'main') return ''
+      if (this.round !== 1 && this.round !== 5 && this.round !== 9) return ''
+      const seed = characterSeed(this, actionId)
+      let line = ''
+      const info = characterChunkInfo(this.characterName, seed)
+      if (info) {
+        const lines = JSON_CACHE[info.uri]
+        if (Array.isArray(lines) && typeof lines[info.localIndex] === 'string') {
+          line = lines[info.localIndex]
+        }
+      }
+      if (line) return line
+      const fallback = CHARACTER_VOICES[this.characterName] || []
+      if (!fallback.length) return ''
+      return fallback[stableHash(seed) % fallback.length]
+    },
+
+    pickTone(actionId) {
+      PENDING_TONE_PICK = null
+      if (this.phase !== 'main') return ''
+      const band = this.band
+      const reactionPool = reactionTonePool(actionId, band)
+      if (reactionPool) {
+        const keyPrefix = 'reaction:' + actionId + ':' + band
+        const chunks = Array.isArray(reactionPool) && Array.isArray(reactionPool[0])
+          ? reactionPool
+          : [reactionPool]
+        const chunkIndex = Math.floor(Math.random() * chunks.length)
+        const lines = Array.isArray(chunks[chunkIndex])
+          ? chunks[chunkIndex]
+          : String(chunks[chunkIndex]).split('\n')
+        if (!lines.length) return ''
+        const start = Math.floor(Math.random() * lines.length)
+        const poolId = keyPrefix + ':' + chunkIndex
+        const usedPool = tonePoolMap(this.usedToneKeys, poolId)
+        let selected = start
+        for (let i = 0; i < lines.length; i += 1) {
+          const candidate = (start + i) % lines.length
+          if (!usedPool[candidate]) {
+            selected = candidate
+            this.usedToneKeys.push(poolId + ':' + candidate)
+            usedPool[candidate] = 1
+            break
+          }
+        }
+        return lines[selected] || ''
+      }
+      if (CURRENT_SCENE && CURRENT_SCENE.tones && CURRENT_SCENE.tones[band]) {
+        const lines = CURRENT_SCENE.tones[band]
+        if (!Array.isArray(lines) || !lines.length) return ''
+        const keyPrefix = 'tone:' + this.sceneId + ':' + band
+        const chunkIndex = Math.floor(Math.random() * 1)
+        const start = Math.floor(Math.random() * lines.length)
+        const poolId = keyPrefix + ':' + chunkIndex
+        const usedPool = tonePoolMap(this.usedToneKeys, poolId)
+        let selected = start
+        for (let i = 0; i < lines.length; i += 1) {
+          const candidate = (start + i) % lines.length
+          if (!usedPool[candidate]) {
+            selected = candidate
+            this.usedToneKeys.push(poolId + ':' + candidate)
+            usedPool[candidate] = 1
+            break
+          }
+        }
+        let selectedLine = lines[selected]
+        if (keyPrefix.indexOf('tone:') === 0 && selectedLine.indexOf('，') >= 0) {
+          selectedLine = selectedLine.slice(selectedLine.indexOf('，') + 1)
+        }
+        return selectedLine
+      }
+      const def = toneDefinition(band)
+      if (!def || !def.total) return ''
+      const keyPrefix = 'context-tone:' + band
+      // 与原实现保持同样的两次 Math.random 调用：第一拍对应单块索引，第二拍对应全池起始行。
+      const chunkIndex = Math.floor(Math.random() * 1)
+      const start = Math.floor(Math.random() * def.total)
+      const poolId = keyPrefix + ':' + chunkIndex
+      const usedPool = tonePoolMap(this.usedToneKeys, poolId)
+      let selected = start
+      for (let i = 0; i < def.total; i += 1) {
+        const candidate = (start + i) % def.total
+        if (!usedPool[candidate]) {
+          selected = candidate
+          this.usedToneKeys.push(poolId + ':' + candidate)
+          usedPool[candidate] = 1
+          break
+        }
+      }
+      const chunkUri = toneChunkUriAt(band, selected)
+      if (chunkUri && JSON_CACHE[chunkUri] === undefined) {
+        // 只按选中的全局索引读这一个分块，不再一次读完整段 band；文本在 runChooseAction 里补读。
+        PENDING_TONE_PICK = { band: band, index: selected, uri: chunkUri }
+        return ''
+      }
+      return toneLineAt(band, selected)
+    },
+
+    buildAffectionSummary() {
+      const delta = this.dayAffectionDelta
+      let text
+      if (delta >= 5) text = '今天她明显更愿意靠近你了。'
+      else if (delta > 0) text = '今天你们之间的距离近了一点。'
+      else if (delta === 0) text = '今天的关系没有什么变化。'
+      else if (delta >= -4) text = '她好像还有一点在意刚才的事。'
+      else text = '她今天有些疏远你。'
+      return this.stageChangeText
+        ? this.stageChangeText + ' ' + text
+        : text
+    },
+
+    actionIdsForRound() {
+      const seed = [
+        this.day,
+        this.sceneId,
+        this.phase,
+        this.round,
+        this.currentAction,
+        this.nightKind,
+        this.affection,
+        this.characterName,
+        this.conversationMood,
+        this.repairProgress
+      ].join(':')
+      if (this.phase === 'night') {
+        if (this.nightKind === 'call' || this.nightLabel === '电话陪伴') {
+          const riskyActions = STORY.affection.riskyActions || []
+          const allowed = CALL_OPTIONS.filter(function (id) {
+            return (this.round >= 10 || id !== 'a30') &&
+              (this.band === 'high' || riskyActions.indexOf(id) < 0)
+          }, this)
+          let advance = (CALL_ADVANCE_BY_BAND[this.band] || CALL_ADVANCE_BY_BAND.low).slice()
+          if (this.hasPreviousDayRelationshipMemory()) {
+            advance = advance.filter(function (id) {
+              return id !== 'a22' && id !== 'a23'
+            })
+          }
+          return selectRoleOptions(
+            [CALL_CALM_ACTIONS, CALL_WARM_ACTIONS, advance],
+            allowed,
+            seed,
+            this.recentActionIds,
+            this.characterPreferenceIds()
+          )
+        }
+        if (this.nightKind === 'hotel') {
+          if (this.round >= 10) return pickThree(HOTEL_FINAL_POOL, seed)
+          if (this.round <= 3) {
+            return selectRoleOptions(
+              HOTEL_BATH_GROUPS,
+              HOTEL_BATH_POOL,
+              seed,
+              this.recentActionIds
+            )
+          }
+          if (this.round <= 6) {
+            return selectRoleOptions(
+              HOTEL_MOVIE_GROUPS,
+              HOTEL_MOVIE_POOL.filter(function (id) {
+                return id !== 'h30'
+              }),
+              seed,
+              this.recentActionIds
+            )
+          }
+          return selectRoleOptions(
+            HOTEL_INTIMACY_GROUPS,
+            HOTEL_INTIMACY_POOL,
+            seed,
+            this.recentActionIds
+          )
+        }
+        const riskyActions = STORY.affection.riskyActions || []
+        const allowed = ALL_MAIN_ACTIONS.filter(function (id) {
+          return id !== 'a28' &&
+            (this.round >= 10 || id !== 'a30') &&
+            (this.affection >= 60 || riskyActions.indexOf(id) < 0)
+        }, this)
+        return selectRoleOptions(
+          [
+            CALM_ACTIONS,
+            ADVANCE_BY_BAND[this.band] || ADVANCE_BY_BAND.low,
+            SCENE_ACTION_POOLS.home
+          ],
+          allowed,
+          seed,
+          this.recentActionIds,
+          this.characterPreferenceIds()
+        )
+      }
+      if (
+        this.conversationMood === 'steady' &&
+        this.round > 1 &&
+        this.lastOutcome === 'negative'
+      ) {
+        return selectRoleOptions(
+          [CALM_ACTIONS],
+          CALM_ACTIONS,
+          seed + ':recovery',
+          this.recentActionIds
+        )
+      }
+      const riskyActions = STORY.affection.riskyActions || []
+      const allowRisky = this.band === 'high' && this.conversationMood !== 'guarded'
+      const allowed = (this.band === 'high' ? ALL_MAIN_ACTIONS : SAFE_ACTIONS).filter(function (id) {
+        return (this.round >= 10 || (id !== 'a28' && id !== 'a30')) &&
+          (allowRisky || riskyActions.indexOf(id) < 0)
+      }, this)
+      let advance = (ADVANCE_BY_BAND[this.band] || ADVANCE_BY_BAND.low).slice()
+      if (this.hasPreviousDayRelationshipMemory()) {
+        advance = advance.filter(function (id) {
+          return id !== 'a22' && id !== 'a23'
+        })
+      }
+      const characterScene = this.characterScenePool()
+      let groups
+      if (this.conversationMood === 'guarded') {
+        groups = [REPAIR_ACTIONS, SAFE_ACTIONS, characterScene]
+      } else if (this.conversationMood === 'open') {
+        let openActions = OPEN_ACTIONS.slice()
+        if (this.hasPreviousDayRelationshipMemory()) {
+          openActions = openActions.filter(function (id) {
+            return id !== 'a22' && id !== 'a23'
+          })
+        }
+        groups = [
+          openActions,
+          SCENE_ACTION_POOLS[this.sceneId] || CALM_ACTIONS,
+          characterScene
+        ]
+      } else {
+        groups = [
+          CALM_ACTIONS,
+          advance,
+          characterScene
+        ]
+      }
+      return selectRoleOptions(
+        groups,
+        allowed,
+        seed,
+        this.recentActionIds,
+        this.characterPreferenceIds(),
+        2
+      )
+    },
+
+    selectAction(index) {
+      if (this.choiceLocked || this.loading) return
+      const picked = this.actions[index]
+      if (!picked || this.dayComplete) return
+      suspendPrefetchForInput()
+      this.choiceLocked = true
+      this.actions = this.actions.map(function (item) {
+        item.pressed = item.id === picked.id
+        return item
+      })
+      const self = this
+      setTimeout(function () {
+        if (!self.choiceLocked) return
+        self.chooseAction(index)
+      }, 120)
+    },
+
+    chooseAction(index) {
+      if (this.loading) return
+      const picked = this.actions[index]
+      if (!picked || this.dayComplete) {
+        this.choiceLocked = false
+        return
+      }
+      const self = this
+      ensureActionData(this, picked.id, function () {
+        if (self.loading || self.dayComplete) {
+          self.choiceLocked = false
+          return
+        }
+        self.choiceLocked = false
+        self.runChooseAction(picked)
+      })
+    },
+
+    pickContextLine(kind) {
+      const def = contextDefinition(kind)
+      if (!def || !def.total) return ''
+      const index = Math.floor(Math.random() * def.total)
+      return contextLineAt(kind, index) || ''
+    },
+
+    runChooseAction(picked) {
+      if (this.loading || !picked || this.dayComplete) return
+      this.currentAction = picked.id
+      const recent = Array.isArray(this.recentActionIds) ? this.recentActionIds : []
+      this.recentActionIds = recent.filter(function (id) {
+        return id !== picked.id
+      }).concat([picked.id]).slice(-4)
+      let response = this.pickLine(picked.id)
+
+      if (this.phase === 'main') {
+        const affectionBefore = this.affection
+        const stageBefore = this.stageName
+        const affectionResult = this.applyAffection(picked.id)
+        const moodResult = this.resolveMoodAfterAction(picked.id, affectionResult)
+        const combinedResult = {
+          delta: this.affection - affectionBefore,
+          stageChanged: stageBefore !== this.stageName,
+          fromStage: stageBefore,
+          toStage: this.stageName
+        }
+        const memory = this.pickMemoryCallback(picked.id)
+        this.rememberMainAction(picked.id, combinedResult)
+        let tone = this.pickTone(picked.id)
+        const pendingTone = PENDING_TONE_PICK
+        PENDING_TONE_PICK = null
+        const moodLine = this.pickMoodLine(moodResult.feedbackKey)
+        if (moodLine) {
+          tone = moodLine
+          this.finishMainChoice(picked, response, tone, memory)
+          return
+        }
+        if (pendingTone) {
+          const self = this
+          const pickToken = ACTION_PICK_TOKEN + 1
+          ACTION_PICK_TOKEN = pickToken
+          // 补读这一个分块期间保持点击锁；旧回调由 token 作废，避免覆盖新场景。
+          this.choiceLocked = true
+          loadJsonFile(pendingTone.uri, function () {
+            if (pickToken !== ACTION_PICK_TOKEN) return
+            if (self.loading || self.dayComplete) {
+              self.choiceLocked = false
+              return
+            }
+            const line = toneLineAt(pendingTone.band, pendingTone.index)
+            self.finishMainChoice(picked, response, line, memory)
+          }, 'high')
+          return
+        }
+        this.finishMainChoice(picked, response, tone, memory)
+        return
+      }
+
+      const contextKind = nightContextKind(this)
+      let contextTone = ''
+      if (contextKind && contextReady(contextKind) && Math.random() < 0.35) {
+        contextTone = this.pickContextLine(contextKind)
+      }
+      this.addRound(picked.label, response, '', contextTone, '')
+      if (this.round >= 10) {
+        this.finishNight()
+        return
+      }
+      this.round = this.round + 1
+      this.counter = this.round + ' / 10'
+      this.buildActions()
+      this.saveGame()
+    },
+
+    finishMainChoice(picked, response, tone, memory) {
+      // 与旧流程一致：进入收尾阶段就释放点击锁（提前结束的夜晚不会再经过 buildActions）。
+      this.choiceLocked = false
+      const characterVoice = this.pickCharacterVoice(picked.id)
+      const riskyActions = STORY.affection.riskyActions || []
+      const riskyLowResult =
+        this.band === 'low' && riskyActions.indexOf(picked.id) >= 0
+      const ordinaryColdResult =
+        this.band === 'cold' && picked.id !== 'a28' && picked.id !== 'a30'
+      if ((riskyLowResult || ordinaryColdResult) && tone) {
+        response = tone
+        tone = ''
+      }
+      this.lastOutcome = this.conversationMood === 'guarded'
+        ? 'negative'
+        : this.conversationMood === 'open' ? 'positive' : 'neutral'
+      if (this.round >= 10) {
+        this.addRound(
+          picked.label,
+          response,
+          '',
+          tone,
+          this.band,
+          true,
+          memory,
+          characterVoice
+        )
+        this.advanceStoryAfterDay()
+        this.startNight()
+        return
+      }
+      this.advanceMainRound(picked.label, response, tone, memory, characterVoice)
+    },
+
+    advanceMainRound(label, response, tone, memory, voice) {
+      const target = this.pickTransitionTarget()
+      if (!target) {
+        this.finishMainRound(label, response, '', tone, memory, voice)
+        return
+      }
+      this.openLoader(
+        target.id,
+        {
+          kind: 'transition',
+          label: label,
+          response: response,
+          tone: tone,
+          memory: memory || '',
+          voice: voice || '',
+          targetId: target.id,
+          targetName: target.name
+        },
+        '正在前往' + target.name + '…'
+      )
+    },
+
+    finishMainRound(label, response, transition, tone, memory, voice) {
+      this.loading = false
+      this.addRound(
+        label,
+        response,
+        transition,
+        tone,
+        this.band,
+        true,
+        memory,
+        voice
+      )
+      this.round = this.round + 1
+      this.counter = this.round + ' / 10'
+      this.buildActions()
+      this.saveGame()
+    },
+
+    pickTransitionTarget() {
+      if (this.transitionChance <= 0) return null
+      if (Math.random() >= this.transitionChance) return null
+      const currentId = this.sceneId
+      const storyNode = this.currentStoryNode()
+      const storyScenes = storyNode && storyNode.id !== 'daily_loop'
+        ? this.storySceneCandidates(storyNode).map(function (item) {
+          return item.scene ? item.scene.id : item.id
+        })
+        : []
+      let candidates = STORY.scenes.filter(function (scene) {
+        return scene.id !== currentId &&
+          (!storyScenes.length || storyScenes.indexOf(scene.id) >= 0)
+      })
+      if (!candidates.length) {
+        candidates = STORY.scenes.filter(function (scene) {
+          return scene.id !== currentId
+        })
+      }
+      if (!candidates.length) return null
+      return candidates[Math.floor(Math.random() * candidates.length)]
+    },
+
+    pickLine(actionId) {
+      let sourceId = this.sceneId
+      if (this.phase === 'night') sourceId = this.nightSourceId
+
+      const pool = scenePoolLines(sourceId, actionId)
+      if (!pool) return ''
+
+      const lines = Array.isArray(pool) ? pool : String(pool).split('\n')
+      if (!lines.length) return ''
+      const start = Math.floor(Math.random() * lines.length)
+      let selected = start
+      for (let i = 0; i < lines.length; i += 1) {
+        const candidate = (start + i) % lines.length
+        const key = sourceId + ':' + actionId + ':' + candidate
+        if (this.usedKeys.indexOf(key) < 0) {
+          selected = candidate
+          this.usedKeys.push(key)
+          break
+        }
+      }
+      return lines[selected]
+    },
+
+    startNight(excludedIds, notice) {
+      const excluded = excludedIds || []
+      this.resetConversationMood()
+      this.loading = true
+      this.loadingText = '正在准备夜晚…'
+      this.loadError = false
+      this.pendingPhase = 'night'
+      this.actions = []
+
+      const available = STORY.night.outcomes.filter(function (item) {
+        return excluded.indexOf(item.id) < 0 &&
+          this.affection >= (item.minAffection || 0)
+      }, this)
+      let total = 0
+      for (let i = 0; i < available.length; i++) total += available[i].weight
+      let cursor = Math.random() * total
+      let outcome = available[available.length - 1]
+      if (this.currentAction === 'a28') {
+        outcome = STORY.night.outcomes.find(function (item) {
+          return item.id === 'her_home'
+        }) || outcome
+      } else if (this.currentAction === 'a30') {
+        outcome = STORY.night.outcomes.find(function (item) {
+          return item.id === 'parent'
+        }) || outcome
+      } else {
+        for (let i = 0; i < available.length; i++) {
+          cursor -= available[i].weight
+          if (cursor <= 0) {
+            outcome = available[i]
+            break
+          }
+        }
+      }
+
+      let outcomeLine = randomLine(outcome.lines)
+      if (outcome.id === 'her_home') {
+        outcomeLine = this.storyLineByPrefix('story_night_call_open') || outcomeLine
+      }
+
+      if (this.safeModeEnabled) {
+        this.finishNightEarly(
+          outcomeLine,
+          '基础对话模式 · 夜间扩展已跳过',
+          '基础对话模式 · 今天结束'
+        )
+        return
+      }
+
+      if (outcome.id === 'parent') {
+        this.finishNightEarly(
+          outcomeLine,
+          '',
+          '家长要求你回家 · 今天结束'
+        )
+        return
+      }
+
+      if (outcome.id === 'your_empty' && Math.random() < 0.4) {
+        const rejection = randomLine(outcome.rejectionLines)
+        this.startNight(['your_empty'], rejection)
+        return
+      }
+
+      const useHotel = outcome.id === 'hotel'
+      if (useHotel && this.band === 'high') {
+        this.mutualConsent = true
+        this.hotelEntered = true
+        this.addStoryFlag('mutual_consent')
+        this.addStoryFlag('hotel_entered')
+        outcomeLine = this.storyLineByPrefix('story_hotel_prelude_open') || outcomeLine
+        const data = readStoryData()
+        const intimate = data && data.endings && Array.isArray(data.endings.endings)
+          ? data.endings.endings.filter(function (ending) {
+            return ending.id === 'ending_intimate'
+          })[0]
+          : null
+        if (
+          intimate &&
+          this.day >= 7 &&
+          this.affection >= (intimate.min_affection || 0) &&
+          this.band === 'high' &&
+          this.storyEndingId !== 'ending_intimate'
+        ) {
+          this.storyEndingId = 'ending_intimate'
+          this.storyEndingShown = true
+          this.addStoryFlag('hotel_completed')
+          this.addRound(
+            '',
+            this.storyLineByPrefix(intimate.ending_text) || intimate.description || '',
+            '剧情结局 · ' + intimate.title,
+            '',
+            ''
+          )
+        }
+      }
+      this.openLoader(
+        useHotel ? 'hotel' : 'home',
+        {
+          kind: 'night',
+          outcome: outcome,
+          outcomeLine: outcomeLine,
+          notice: notice || '',
+          useHotel: useHotel
+        },
+        useHotel ? '正在准备酒店…' : '正在准备夜晚…'
+      )
+    },
+
+    retryLoad() {
+      if (!this.loadError) return
+      this.loadError = false
+      this.loading = false
+      if (this.retrySceneId && this.retryPendingLoad) {
+        this.openLoader(
+          this.retrySceneId,
+          this.retryPendingLoad,
+          this.retryLoadText
+        )
+        return
+      }
+      if (this.pendingPhase === 'continue') this.continueGame()
+      else if (this.pendingPhase === 'night') this.startNight()
+      else this.startDay(this.pendingDay || this.day)
+    },
+
+    scrollToBottom() {
+      this.scrollBottom = 1
+      const self = this
+      setTimeout(function () {
+        self.scrollBottom = 0
+      }, 30)
+    },
+
+    addRound(you, her, note, tone, toneBand, scroll, memory, voice) {
+      BUBBLE_FLIP = !BUBBLE_FLIP
+      this.youAnimClass = BUBBLE_FLIP ? 'bubble-you-a' : 'bubble-you-b'
+      this.herAnimClass = BUBBLE_FLIP ? 'bubble-her-a' : 'bubble-her-b'
+      const next = this.chatRounds.slice()
+      next.push({
+        you: you || '',
+        her: her || '',
+        note: note || '',
+        tone: tone || '',
+        memory: memory || '',
+        voice: voice || '',
+        toneClass: tone ? 'tone-' + (toneBand || this.band) : ''
+      })
+      if (next.length > CHAT_HISTORY_LIMIT) next.shift()
+      this.chatRounds = next
+      if (scroll !== false) {
+        // 先触发一次 scroll-bottom 更新，等新气泡完成布局后再贴到最底部。
+        this.scrollToBottom()
+      }
+    },
+
+    finishNightEarly(line, note, summary) {
+      this.loading = false
+      this.phase = 'main'
+      this.addRound('', line, note, '', '')
+      this.dayComplete = true
+      this.daySummary = summary
+      this.affectionSummary = this.buildAffectionSummary()
+      this.actions = []
+      this.saveGame()
+    },
+
+    finishNight() {
+      this.loading = false
+      this.dayComplete = true
+      this.daySummary = '她太困了，说着说着睡着了 · 夜间结束'
+      this.affectionSummary = this.buildAffectionSummary()
+      this.counter = '10 / 10'
+      this.actions = []
+      this.saveGame()
+    },
+
+    nextDay() {
+      this.startDay(this.day + 1)
+    }
+  }
+</script>
+
