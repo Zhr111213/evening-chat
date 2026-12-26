@@ -3,6 +3,19 @@
 > 回滚点：`C:\ec_rounds\vNN\`（本机无 git CLI；每次采纳后整目录快照 src/tools/package.json + perf.json）。
 > 指标数字均为桌面代理指标（`tools/perf_metrics.js`），非真机数据。真机效果一律"待真机验证"。
 
+## v151 — 加载等待动画重做：三个加载点 → 一盏呼吸的小灯（2026-12-26）
+- 背景：加载卡片里原来是三个横向跳动的圆点，节奏偏急、偏“加载中”的工具感，和游戏气质不搭。要求：好看、简洁、不张扬、不抢主要内容。
+- 改动（只改 `src/pages/Home/index.ux` 的 `<template>` 与 `<style>`；`<script>`、玩法、剧情、随机、存档格式、预取/缓存逻辑全部未动）：
+  1. **一盏灯**：删除 `.loading-dots/.loading-dot` 与 `ecDotChase`；新增 `.lamp`——灯芯 `.lamp-core` 4px 常亮不动；光晕 `.lamp-glow` 是 9 层同心淡色圆片（直径 40→8px，每层差 2px，单层透明度 0.005→0.096），整组做 `ecLampBreath`（0.45→1→0.45，3.2 秒一呼一吸）；光圈 `.lamp-halo` 只有 1px 边框，后半周期 `ecLampRipple` 从 0.3 倍扩到 1.25 倍并淡出；灯下一条 80×1px 细线 `.lamp-breeze`，微光 `.lamp-glint` 沿细线从左掠到右。
+  2. **收敛**：全周期只动 opacity 与 transform；动画层 3 个（光晕组、光圈、微光），与旧的三个加载点相同。
+  3. **出错状态**：`loadError` 时 `.loading-card-error` 取消光圈与微光动画、光晕停在 0.4，卡片 116→128px 容纳提示行“网络正常时可点按下方重试”。
+  4. **主题色**：11 个场景主题各 4 条规则（圆片与细线底色、灯芯=主题色混白 7:3、光圈边框、细线与微光渐变）。
+  5. **不用径向渐变**：实测 BlueOS 样式编译器会整条丢掉 `radial-gradient`（打包产物内计数为 0），所以柔边改用同心圆片叠加；`box-shadow`/`filter`/`mask` 虽能通过编译，但真机渲染器是否支持未知，未采用。
+  6. `src/manifest.json`：`versionCode` 47 → 48（`versionName` 仍 1.8.6，`name`/`package` 不变）。
+- 验证（桌面代理，非真机）：ESLint 0 error / 7 warning；`simulate_runtime_files.js`、`simulate_safe_mode_fastpath.js`、`simulate_tone_chunk.js`、`simulate_ending_epilogue.js`、`simulate_prefetch_scheduling.js` 全过，预取模拟数值与 v150 一致；用真实模板与样式生成浏览器预览并逐帧截图核对（400/1200/1600/2200/2600/2900ms、出错态、书店主题），预览图 `C:\ec_rounds\v151\灯火晚风-v151-等待动画预览.png`；打包产物内编译样式核对：9 层圆片、圆环、细线渐变、三个关键帧、出错态与 11 个主题规则都在，`radial-gradient` 0 处、探针规则 0 处。**未在模拟器实跑，真机观感待验证。**
+- 构建：RPK 682,466 B（v150 680,792 B，+1,674 B），SHA256 `A0A552EE548834E274CF6E98E18F1FE6D3DFDEAF9C2AFAB42AAC67244E0AC0D6`，versionCode 48；桌面 `C:\Users\张耀\Desktop\灯火晚风-v1.8.6.rpk` 已覆盖。
+- 回滚：`C:\ec_rounds\v151\baseline_v150\`（index.ux / manifest.json / 灯火晚风-v150.rpk）。
+
 ## v150 — 模拟器同步回调防栈溢出 + 语气/反应池缓存抖动修复 + 每轮预取上限（2026-12-26）
 - 背景：BlueOS Studio（Windows 电脑模拟器）里“普通模式”点进入游戏几秒黑屏。IDE 日志显示模拟器进程 `watch.exe` 以 3221225725（0xC00000FD 栈溢出）退出；`[EC-DIAG]` 日志定位到：模拟器 `@blueos.storage.file.readText` 的 success 是**同步回调**（在 readText 返回前就执行），原代码在它的原生调用栈里直接解析 JSON 并立即读下一个文件，读第 4 个文件（`story/endings.json`）时把原生栈叠爆（安全模式不读文件所以能进）。
 - 改动（`src/pages/Home/index.ux` 的 `<script>`；`<template>`/`<style>` 未动）：

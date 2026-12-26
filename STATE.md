@@ -3,8 +3,20 @@
 更新时间：2026-12-26
 
 ## 当前状态
+- 阶段：**v151（加载等待动画重做：三个跳动加载点 → 一盏在风里慢慢呼吸的小灯。只改 `<template>` 与 `<style>`，脚本、玩法、剧情、随机、存档格式、预取与缓存逻辑全部未动）。**
+- 当前最优版本：**v151**（versionCode 48）。
+- 桌面安装包：`C:\Users\张耀\Desktop\灯火晚风-v1.8.6.rpk`，682,466 B，SHA256 `A0A552EE548834E274CF6E98E18F1FE6D3DFDEAF9C2AFAB42AAC67244E0AC0D6`；manifest `name` “灯火晚风”、versionCode 48、背景色 `#15111d`、`package` 仍 `com.orbitv.eveningchat`。v150 基线备份 `C:\ec_rounds\v151\baseline_v150\`（index.ux / manifest.json / 灯火晚风-v150.rpk，680,792 B）；本轮归档 `C:\ec_rounds\v151\`。
+- v151 改动（`src/pages/Home/index.ux`，SHA256 `B590762374054E66B07BC331C72203D4C51271D00EE616B032DCB2350A5A0C27`；`src/manifest.json` SHA256 `2FC76409F124CB0D05348537286B2D70934FFA4C285D31BA03240ADA17B9CC19`）：
+  1. **等待动画**：`.loading-dots/.loading-dot`（3 个跳动圆点 + `ecDotChase`）删除，改为 `.lamp`（灯芯 `.lamp-core` 4px 常亮；光晕 `.lamp-glow` 包 9 层同心淡色圆片 `.lamp-glow-a…i`，直径 40→8px、每层差 2px、透明度 0.005→0.096 逐层递增，整组做 `ecLampBreath` 0.45→1→0.45 呼吸；光圈 `.lamp-halo` 只有边框的圆环，后半周期 `ecLampRipple` 从 0.3 倍扩到 1.25 倍并淡出；灯下细线 `.lamp-breeze` 80×1px 线性渐变 + 微光 `.lamp-glint` `ecLampBreeze` 从左掠到右）。周期 3.2 秒；只动 opacity 与 transform；动画层 3 个（与旧的三个加载点相同）。
+  2. **出错状态**：`loadError` 时卡片加 `loading-card-error`（高度 116→128px），光圈与微光 `animation-name: none`、光晕停在 0.4，不再有循环动画。
+  3. **主题色**：11 个场景主题的 `.loading-dot` 规则改为 `.lamp-glow-a…i` / `.lamp-halo` / `.lamp-core`（灯芯为主题色与白色 7:3 混合）/ `.lamp-breeze` / `.lamp-glint`。
+  4. **不用径向渐变**：BlueOS 样式编译器只认线性渐变，`radial-gradient` 会被整条丢掉（已用打包产物核对），所以柔边用同心圆片叠出；径向渐变写法已全部移除。
+  5. `src/manifest.json`：`versionCode` 47→48（`versionName` 仍 1.8.6）。
+- 验证（桌面代理，非真机）：ESLint 0 error / 7 warning；`simulate_runtime_files.js`、`simulate_safe_mode_fastpath.js`、`simulate_tone_chunk.js`、`simulate_ending_epilogue.js`、`simulate_prefetch_scheduling.js` 全过（预取模拟数值与 v150 一致：队列 6、slash-only 读 16、连点 10 次读 30 / 599,364 B）；用真实模板与样式生成浏览器预览并逐帧截图核对（400/1200/1600/2200/2600/2900ms、出错态、书店主题）；打包产物内编译样式核对：9 层圆片、圆环、细线渐变、动画、出错态与 11 个主题规则都在，`radial-gradient` 0 处。
+- 未做：没有在 BlueOS Studio 模拟器里实跑（避免接管桌面）；真机观感与流畅度待验证，见 `VERIFY_QUEUE.md` Q6–Q15。**所有数字均为桌面代理。**
+
+## 历史版本（v150）
 - 阶段：**v150（BlueOS Studio 模拟器“进入游戏→普通模式黑屏”修复：同步回调防栈溢出；语气分块缓存抖动修复（保留 2 个 band）；反应池保留最近两轮；每轮预取上限 PREFETCH_MAX_FILES_PER_ROUND = 6）。玩法、剧情、随机、存档格式、界面、动效均未改。**
-- 当前最优版本：**v150**（versionCode 47）。
 - 桌面安装包：`C:\Users\张耀\Desktop\灯火晚风-v1.8.6.rpk`，680,792 B，SHA256 `C8FE008FE25731E44AC6DCEB7361579A02FFFB450D42DEC710671C7503D7685F`；manifest `name` “灯火晚风”、versionCode 47、背景色 `#15111d`、`package` 仍 `com.orbitv.eveningchat`。v149 基线备份 `C:\ec_rounds\v150\baseline_v149\灯火晚风-v149.rpk`（680,198 B）。GitHub main 已推送（commit `74ff78ceece8e122426f27ef40100c41124d984a`，远端 RPK 680,792 B / SHA256 `C8FE008F…D7685F` 与本地一致）。
 - v150 改动（`src/pages/Home/index.ux` 的 `<script>`；`<template>`/`<style>` 未动）：
   1. **同步回调防栈溢出**：`readDataText` 的 `settleAttempt` 发现 `fileControl.readText` 在调用返回前就同步回调时（`callingRead` 标记），先记下结果并 `setTimeout(0)` 等本次调用返回后再继续解析/读下一文件；异步回调（真机）零开销。修复前 BlueOS Studio 模拟器连续读第 4 个文件（`story/endings.json`）即 0xC00000FD 栈溢出退出；修复后模拟器全流程可进入对话（一次运行读文件 162 次成功、0 失败）。

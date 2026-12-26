@@ -235,11 +235,25 @@
           </scroll>
 
           <block if="{{loading}}">
-            <div class="loading-card">
-              <div class="loading-dots">
-                <div class="loading-dot"></div>
-                <div class="loading-dot loading-dot-dim"></div>
-                <div class="loading-dot loading-dot-dim2"></div>
+            <div class="loading-card {{loadError ? 'loading-card-error' : ''}}">
+              <div class="lamp">
+                <div class="lamp-halo"></div>
+                <div class="lamp-glow">
+                  <div class="lamp-glow-a"></div>
+                  <div class="lamp-glow-b"></div>
+                  <div class="lamp-glow-c"></div>
+                  <div class="lamp-glow-d"></div>
+                  <div class="lamp-glow-e"></div>
+                  <div class="lamp-glow-f"></div>
+                  <div class="lamp-glow-g"></div>
+                  <div class="lamp-glow-h"></div>
+                  <div class="lamp-glow-i"></div>
+                </div>
+                <div class="lamp-core"></div>
+              </div>
+              <div class="lamp-breeze-track">
+                <div class="lamp-breeze"></div>
+                <div class="lamp-glint"></div>
               </div>
               <text class="loading-title">{{loadingText}}</text>
               <text class="loading-sub" if="{{loadError}}">网络正常时可点按下方重试</text>
@@ -1028,9 +1042,14 @@
     color: #ff9fb0;
   }
 
+  /* 等待动画（v151）：一盏小灯在风里慢慢呼吸。
+     灯芯不动，光晕一呼一吸；呼气时一圈很淡的光向外散开；灯下一条细线，有一点微光随风掠过。
+     只动 opacity 与 transform，共 3 个动画层（与旧的三个加载点相同），周期 3.2 秒。
+     光晕用 9 层同心淡色圆片由外到内叠出柔边，光圈是只有边框的圆环：
+     BlueOS 的样式编译器只认线性渐变，径向渐变会被整条丢掉，所以这里不用径向渐变。 */
   .loading-card {
-    height: 104px;
-    border-radius: 18px;
+    height: 116px;
+    border-radius: 20px;
     background-color: #1f1a2a;
     border-width: 1px;
     border-color: #3a3048;
@@ -1042,39 +1061,200 @@
     animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .loading-dots {
-    flex-direction: row;
-    align-items: center;
+  .lamp {
+    width: 48px;
+    height: 48px;
+    position: relative;
   }
 
-  .loading-dot {
-    width: 6px;
-    height: 6px;
-    margin: 0 3px;
-    border-radius: 3px;
-    background-color: #ff8fa3;
+  .lamp-halo,
+  .lamp-glow-a,
+  .lamp-glow-b,
+  .lamp-glow-c,
+  .lamp-glow-d,
+  .lamp-glow-e,
+  .lamp-glow-f,
+  .lamp-glow-g,
+  .lamp-glow-h,
+  .lamp-glow-i,
+  .lamp-core {
+    position: absolute;
     border-width: 1px;
     border-color: #ff8fa3;
-    animation-name: ecDotChase;
-    animation-duration: 1040ms;
+    background-color: #ff8fa3;
+  }
+
+  /* 光圈：只有边框的圆环，呼气时向外散开 */
+  .lamp-halo {
+    left: 4px;
+    top: 4px;
+    width: 40px;
+    height: 40px;
+    border-radius: 20px;
+    background-color: rgba(255, 143, 163, 0);
+    opacity: 0;
+    animation-name: ecLampRipple;
+    animation-duration: 3200ms;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+
+  /* 光晕：5 层同心淡色圆片，由外到内逐层变浓，整组一起呼吸 */
+  .lamp-glow {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 48px;
+    height: 48px;
+    animation-name: ecLampBreath;
+    animation-duration: 3200ms;
     animation-timing-function: ease-in-out;
     animation-iteration-count: infinite;
   }
 
-  .loading-dot-dim {
-    opacity: 0.18;
-    animation-delay: 130ms;
+  .lamp-glow-a {
+    left: 4px;
+    top: 4px;
+    width: 40px;
+    height: 40px;
+    border-radius: 20px;
+    opacity: 0.005;
   }
 
-  .loading-dot-dim2 {
-    opacity: 0.18;
-    animation-delay: 260ms;
+  .lamp-glow-b {
+    left: 6px;
+    top: 6px;
+    width: 36px;
+    height: 36px;
+    border-radius: 18px;
+    opacity: 0.01;
+  }
+
+  .lamp-glow-c {
+    left: 8px;
+    top: 8px;
+    width: 32px;
+    height: 32px;
+    border-radius: 16px;
+    opacity: 0.016;
+  }
+
+  .lamp-glow-d {
+    left: 10px;
+    top: 10px;
+    width: 28px;
+    height: 28px;
+    border-radius: 14px;
+    opacity: 0.026;
+  }
+
+  .lamp-glow-e {
+    left: 12px;
+    top: 12px;
+    width: 24px;
+    height: 24px;
+    border-radius: 12px;
+    opacity: 0.038;
+  }
+
+  .lamp-glow-f {
+    left: 14px;
+    top: 14px;
+    width: 20px;
+    height: 20px;
+    border-radius: 10px;
+    opacity: 0.053;
+  }
+
+  .lamp-glow-g {
+    left: 16px;
+    top: 16px;
+    width: 16px;
+    height: 16px;
+    border-radius: 8px;
+    opacity: 0.07;
+  }
+
+  .lamp-glow-h {
+    left: 18px;
+    top: 18px;
+    width: 12px;
+    height: 12px;
+    border-radius: 6px;
+    opacity: 0.088;
+  }
+
+  .lamp-glow-i {
+    left: 20px;
+    top: 20px;
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
+    opacity: 0.096;
+  }
+
+  .lamp-core {
+    left: 22px;
+    top: 22px;
+    width: 4px;
+    height: 4px;
+    border-radius: 2px;
+    background-color: #ffdde3;
+    border-color: #ffdde3;
+  }
+
+  .lamp-breeze-track {
+    width: 80px;
+    height: 1px;
+    margin-top: 6px;
+    position: relative;
+  }
+
+  .lamp-breeze {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 80px;
+    height: 1px;
+    background-color: #ff8fa3;
+    background: linear-gradient(90deg, rgba(255, 143, 163, 0) 0%, #ff8fa3 50%, rgba(255, 143, 163, 0) 100%);
+    opacity: 0.26;
+  }
+
+  .lamp-glint {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 30px;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(255, 143, 163, 0) 0%, #ff8fa3 50%, rgba(255, 143, 163, 0) 100%);
+    opacity: 0;
+    animation-name: ecLampBreeze;
+    animation-duration: 3200ms;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+
+  /* 出错时灯不再呼吸：光圈与微光停住，光晕收暗 */
+  .loading-card-error {
+    height: 128px;
+  }
+
+  .loading-card-error .lamp-halo,
+  .loading-card-error .lamp-glint {
+    animation-name: none;
+  }
+
+  .loading-card-error .lamp-glow {
+    animation-name: none;
+    opacity: 0.4;
   }
 
   .loading-title {
-    margin-top: 10px;
-    color: #f3ebf4;
-    font-size: 19px;
+    margin-top: 12px;
+    color: #e9dfee;
+    font-size: 18px;
+    letter-spacing: 1px;
   }
 
   .loading-sub {
@@ -1439,74 +1619,327 @@
   }
 
   .chat-theme-park .day-complete-rule,
-  .chat-theme-park .loading-dot {
+  .chat-theme-park .lamp-glow-a,
+  .chat-theme-park .lamp-glow-b,
+  .chat-theme-park .lamp-glow-c,
+  .chat-theme-park .lamp-glow-d,
+  .chat-theme-park .lamp-glow-e,
+  .chat-theme-park .lamp-glow-f,
+  .chat-theme-park .lamp-glow-g,
+  .chat-theme-park .lamp-glow-h,
+  .chat-theme-park .lamp-glow-i,
+  .chat-theme-park .lamp-breeze {
     background-color: #98d6a8;
     border-color: #98d6a8;
   }
 
+  .chat-theme-park .lamp-core {
+    background-color: #e0f3e5;
+    border-color: #e0f3e5;
+  }
+
+  .chat-theme-park .lamp-halo {
+    border-color: #98d6a8;
+  }
+
+  .chat-theme-park .lamp-breeze,
+  .chat-theme-park .lamp-glint {
+    background: linear-gradient(90deg, rgba(152, 214, 168, 0) 0%, #98d6a8 50%, rgba(152, 214, 168, 0) 100%);
+  }
+
   .chat-theme-cafe .day-complete-rule,
-  .chat-theme-cafe .loading-dot {
+  .chat-theme-cafe .lamp-glow-a,
+  .chat-theme-cafe .lamp-glow-b,
+  .chat-theme-cafe .lamp-glow-c,
+  .chat-theme-cafe .lamp-glow-d,
+  .chat-theme-cafe .lamp-glow-e,
+  .chat-theme-cafe .lamp-glow-f,
+  .chat-theme-cafe .lamp-glow-g,
+  .chat-theme-cafe .lamp-glow-h,
+  .chat-theme-cafe .lamp-glow-i,
+  .chat-theme-cafe .lamp-breeze {
     background-color: #d9ad7a;
     border-color: #d9ad7a;
   }
 
+  .chat-theme-cafe .lamp-core {
+    background-color: #f4e6d7;
+    border-color: #f4e6d7;
+  }
+
+  .chat-theme-cafe .lamp-halo {
+    border-color: #d9ad7a;
+  }
+
+  .chat-theme-cafe .lamp-breeze,
+  .chat-theme-cafe .lamp-glint {
+    background: linear-gradient(90deg, rgba(217, 173, 122, 0) 0%, #d9ad7a 50%, rgba(217, 173, 122, 0) 100%);
+  }
+
   .chat-theme-cinema .day-complete-rule,
-  .chat-theme-cinema .loading-dot {
+  .chat-theme-cinema .lamp-glow-a,
+  .chat-theme-cinema .lamp-glow-b,
+  .chat-theme-cinema .lamp-glow-c,
+  .chat-theme-cinema .lamp-glow-d,
+  .chat-theme-cinema .lamp-glow-e,
+  .chat-theme-cinema .lamp-glow-f,
+  .chat-theme-cinema .lamp-glow-g,
+  .chat-theme-cinema .lamp-glow-h,
+  .chat-theme-cinema .lamp-glow-i,
+  .chat-theme-cinema .lamp-breeze {
     background-color: #b59cff;
     border-color: #b59cff;
   }
 
+  .chat-theme-cinema .lamp-core {
+    background-color: #e9e1ff;
+    border-color: #e9e1ff;
+  }
+
+  .chat-theme-cinema .lamp-halo {
+    border-color: #b59cff;
+  }
+
+  .chat-theme-cinema .lamp-breeze,
+  .chat-theme-cinema .lamp-glint {
+    background: linear-gradient(90deg, rgba(181, 156, 255, 0) 0%, #b59cff 50%, rgba(181, 156, 255, 0) 100%);
+  }
+
   .chat-theme-seaside .day-complete-rule,
-  .chat-theme-seaside .loading-dot {
+  .chat-theme-seaside .lamp-glow-a,
+  .chat-theme-seaside .lamp-glow-b,
+  .chat-theme-seaside .lamp-glow-c,
+  .chat-theme-seaside .lamp-glow-d,
+  .chat-theme-seaside .lamp-glow-e,
+  .chat-theme-seaside .lamp-glow-f,
+  .chat-theme-seaside .lamp-glow-g,
+  .chat-theme-seaside .lamp-glow-h,
+  .chat-theme-seaside .lamp-glow-i,
+  .chat-theme-seaside .lamp-breeze {
     background-color: #78cce8;
     border-color: #78cce8;
   }
 
+  .chat-theme-seaside .lamp-core {
+    background-color: #d7f0f8;
+    border-color: #d7f0f8;
+  }
+
+  .chat-theme-seaside .lamp-halo {
+    border-color: #78cce8;
+  }
+
+  .chat-theme-seaside .lamp-breeze,
+  .chat-theme-seaside .lamp-glint {
+    background: linear-gradient(90deg, rgba(120, 204, 232, 0) 0%, #78cce8 50%, rgba(120, 204, 232, 0) 100%);
+  }
+
   .chat-theme-market .day-complete-rule,
-  .chat-theme-market .loading-dot {
+  .chat-theme-market .lamp-glow-a,
+  .chat-theme-market .lamp-glow-b,
+  .chat-theme-market .lamp-glow-c,
+  .chat-theme-market .lamp-glow-d,
+  .chat-theme-market .lamp-glow-e,
+  .chat-theme-market .lamp-glow-f,
+  .chat-theme-market .lamp-glow-g,
+  .chat-theme-market .lamp-glow-h,
+  .chat-theme-market .lamp-glow-i,
+  .chat-theme-market .lamp-breeze {
     background-color: #f0ad68;
     border-color: #f0ad68;
   }
 
+  .chat-theme-market .lamp-core {
+    background-color: #fbe6d2;
+    border-color: #fbe6d2;
+  }
+
+  .chat-theme-market .lamp-halo {
+    border-color: #f0ad68;
+  }
+
+  .chat-theme-market .lamp-breeze,
+  .chat-theme-market .lamp-glint {
+    background: linear-gradient(90deg, rgba(240, 173, 104, 0) 0%, #f0ad68 50%, rgba(240, 173, 104, 0) 100%);
+  }
+
   .chat-theme-bookstore .day-complete-rule,
-  .chat-theme-bookstore .loading-dot {
+  .chat-theme-bookstore .lamp-glow-a,
+  .chat-theme-bookstore .lamp-glow-b,
+  .chat-theme-bookstore .lamp-glow-c,
+  .chat-theme-bookstore .lamp-glow-d,
+  .chat-theme-bookstore .lamp-glow-e,
+  .chat-theme-bookstore .lamp-glow-f,
+  .chat-theme-bookstore .lamp-glow-g,
+  .chat-theme-bookstore .lamp-glow-h,
+  .chat-theme-bookstore .lamp-glow-i,
+  .chat-theme-bookstore .lamp-breeze {
     background-color: #d5ba83;
     border-color: #d5ba83;
   }
 
+  .chat-theme-bookstore .lamp-core {
+    background-color: #f2eada;
+    border-color: #f2eada;
+  }
+
+  .chat-theme-bookstore .lamp-halo {
+    border-color: #d5ba83;
+  }
+
+  .chat-theme-bookstore .lamp-breeze,
+  .chat-theme-bookstore .lamp-glint {
+    background: linear-gradient(90deg, rgba(213, 186, 131, 0) 0%, #d5ba83 50%, rgba(213, 186, 131, 0) 100%);
+  }
+
   .chat-theme-busstop .day-complete-rule,
-  .chat-theme-busstop .loading-dot {
+  .chat-theme-busstop .lamp-glow-a,
+  .chat-theme-busstop .lamp-glow-b,
+  .chat-theme-busstop .lamp-glow-c,
+  .chat-theme-busstop .lamp-glow-d,
+  .chat-theme-busstop .lamp-glow-e,
+  .chat-theme-busstop .lamp-glow-f,
+  .chat-theme-busstop .lamp-glow-g,
+  .chat-theme-busstop .lamp-glow-h,
+  .chat-theme-busstop .lamp-glow-i,
+  .chat-theme-busstop .lamp-breeze {
     background-color: #9fb3c8;
     border-color: #9fb3c8;
   }
 
+  .chat-theme-busstop .lamp-core {
+    background-color: #e2e8ef;
+    border-color: #e2e8ef;
+  }
+
+  .chat-theme-busstop .lamp-halo {
+    border-color: #9fb3c8;
+  }
+
+  .chat-theme-busstop .lamp-breeze,
+  .chat-theme-busstop .lamp-glint {
+    background: linear-gradient(90deg, rgba(159, 179, 200, 0) 0%, #9fb3c8 50%, rgba(159, 179, 200, 0) 100%);
+  }
+
   .chat-theme-mall .day-complete-rule,
-  .chat-theme-mall .loading-dot {
+  .chat-theme-mall .lamp-glow-a,
+  .chat-theme-mall .lamp-glow-b,
+  .chat-theme-mall .lamp-glow-c,
+  .chat-theme-mall .lamp-glow-d,
+  .chat-theme-mall .lamp-glow-e,
+  .chat-theme-mall .lamp-glow-f,
+  .chat-theme-mall .lamp-glow-g,
+  .chat-theme-mall .lamp-glow-h,
+  .chat-theme-mall .lamp-glow-i,
+  .chat-theme-mall .lamp-breeze {
     background-color: #ff9db1;
     border-color: #ff9db1;
   }
 
+  .chat-theme-mall .lamp-core {
+    background-color: #ffe2e8;
+    border-color: #ffe2e8;
+  }
+
+  .chat-theme-mall .lamp-halo {
+    border-color: #ff9db1;
+  }
+
+  .chat-theme-mall .lamp-breeze,
+  .chat-theme-mall .lamp-glint {
+    background: linear-gradient(90deg, rgba(255, 157, 177, 0) 0%, #ff9db1 50%, rgba(255, 157, 177, 0) 100%);
+  }
+
   .chat-theme-home .day-complete-rule,
-  .chat-theme-home .loading-dot {
+  .chat-theme-home .lamp-glow-a,
+  .chat-theme-home .lamp-glow-b,
+  .chat-theme-home .lamp-glow-c,
+  .chat-theme-home .lamp-glow-d,
+  .chat-theme-home .lamp-glow-e,
+  .chat-theme-home .lamp-glow-f,
+  .chat-theme-home .lamp-glow-g,
+  .chat-theme-home .lamp-glow-h,
+  .chat-theme-home .lamp-glow-i,
+  .chat-theme-home .lamp-breeze {
     background-color: #ff9c9c;
     border-color: #ff9c9c;
   }
 
+  .chat-theme-home .lamp-core {
+    background-color: #ffe1e1;
+    border-color: #ffe1e1;
+  }
+
+  .chat-theme-home .lamp-halo {
+    border-color: #ff9c9c;
+  }
+
+  .chat-theme-home .lamp-breeze,
+  .chat-theme-home .lamp-glint {
+    background: linear-gradient(90deg, rgba(255, 156, 156, 0) 0%, #ff9c9c 50%, rgba(255, 156, 156, 0) 100%);
+  }
+
   .chat-theme-riverside .day-complete-rule,
-  .chat-theme-riverside .loading-dot {
+  .chat-theme-riverside .lamp-glow-a,
+  .chat-theme-riverside .lamp-glow-b,
+  .chat-theme-riverside .lamp-glow-c,
+  .chat-theme-riverside .lamp-glow-d,
+  .chat-theme-riverside .lamp-glow-e,
+  .chat-theme-riverside .lamp-glow-f,
+  .chat-theme-riverside .lamp-glow-g,
+  .chat-theme-riverside .lamp-glow-h,
+  .chat-theme-riverside .lamp-glow-i,
+  .chat-theme-riverside .lamp-breeze {
     background-color: #87b5e8;
     border-color: #87b5e8;
   }
 
+  .chat-theme-riverside .lamp-core {
+    background-color: #dbe9f8;
+    border-color: #dbe9f8;
+  }
+
+  .chat-theme-riverside .lamp-halo {
+    border-color: #87b5e8;
+  }
+
+  .chat-theme-riverside .lamp-breeze,
+  .chat-theme-riverside .lamp-glint {
+    background: linear-gradient(90deg, rgba(135, 181, 232, 0) 0%, #87b5e8 50%, rgba(135, 181, 232, 0) 100%);
+  }
+
   .chat-theme-hotel .day-complete-rule,
-  .chat-theme-hotel .loading-dot {
+  .chat-theme-hotel .lamp-glow-a,
+  .chat-theme-hotel .lamp-glow-b,
+  .chat-theme-hotel .lamp-glow-c,
+  .chat-theme-hotel .lamp-glow-d,
+  .chat-theme-hotel .lamp-glow-e,
+  .chat-theme-hotel .lamp-glow-f,
+  .chat-theme-hotel .lamp-glow-g,
+  .chat-theme-hotel .lamp-glow-h,
+  .chat-theme-hotel .lamp-glow-i,
+  .chat-theme-hotel .lamp-breeze {
     background-color: #bb91ff;
     border-color: #bb91ff;
   }
 
+  .chat-theme-hotel .lamp-core {
+    background-color: #ebdeff;
+    border-color: #ebdeff;
+  }
+
+  .chat-theme-hotel .lamp-halo {
+    border-color: #bb91ff;
+  }
+
+  .chat-theme-hotel .lamp-breeze,
+  .chat-theme-hotel .lamp-glint {
+    background: linear-gradient(90deg, rgba(187, 145, 255, 0) 0%, #bb91ff 50%, rgba(187, 145, 255, 0) 100%);
+  }
+
   /* 动效（v146）
-     规则：只动 opacity 与 transform；时长 180–440ms，全部只播 1 次（只有加载点在加载期间循环）。
-     不设 opacity: 0 的基础态，也不靠 animation-delay 藏内容（加载点除外），
+     规则：只动 opacity 与 transform；时长 180–440ms，全部只播 1 次（只有等待灯在加载期间循环）。
+     不设 opacity: 0 的基础态，也不靠 animation-delay 藏内容（等待灯的光圈与微光除外，它们本来就是装饰），
      所以即使动画没有生效，文字和按钮也照样可见。 */
 
   .nav-in {
@@ -1725,22 +2158,53 @@
     }
   }
 
-  @keyframes ecDotChase {
+  /* 光晕一呼一吸：吸气到最亮，呼气回到最暗 */
+  @keyframes ecLampBreath {
     0% {
-      opacity: 0.18;
-      transform: scaleX(0.72) scaleY(0.72);
+      opacity: 0.45;
     }
-    18% {
+    50% {
       opacity: 1;
-      transform: scaleX(1.28) scaleY(1.28);
-    }
-    36% {
-      opacity: 0.38;
-      transform: scaleX(0.9) scaleY(0.9);
     }
     100% {
-      opacity: 0.18;
-      transform: scaleX(0.72) scaleY(0.72);
+      opacity: 0.45;
+    }
+  }
+
+  /* 光圈：前半周期不动（吸气），后半周期从灯芯向外散开并淡出（呼气） */
+  @keyframes ecLampRipple {
+    0% {
+      opacity: 0;
+      transform: scaleX(0.3) scaleY(0.3);
+    }
+    50% {
+      opacity: 0;
+      transform: scaleX(0.3) scaleY(0.3);
+    }
+    80% {
+      opacity: 0.24;
+    }
+    100% {
+      opacity: 0;
+      transform: scaleX(1.25) scaleY(1.25);
+    }
+  }
+
+  /* 微风：一点微光沿细线从左掠到右，两端淡入淡出 */
+  @keyframes ecLampBreeze {
+    0% {
+      opacity: 0;
+      transform: translateX(-32px);
+    }
+    25% {
+      opacity: 0.8;
+    }
+    70% {
+      opacity: 0.8;
+    }
+    100% {
+      opacity: 0;
+      transform: translateX(82px);
     }
   }
 </style>
