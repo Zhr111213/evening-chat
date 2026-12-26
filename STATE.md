@@ -5,7 +5,7 @@
 ## 当前状态
 - 阶段：**v150（BlueOS Studio 模拟器“进入游戏→普通模式黑屏”修复：同步回调防栈溢出；语气分块缓存抖动修复（保留 2 个 band）；反应池保留最近两轮；每轮预取上限 PREFETCH_MAX_FILES_PER_ROUND = 6）。玩法、剧情、随机、存档格式、界面、动效均未改。**
 - 当前最优版本：**v150**（versionCode 47）。
-- 桌面安装包：`C:\Users\张耀\Desktop\灯火晚风-v1.8.6.rpk`，680,792 B，SHA256 `C8FE008FE25731E44AC6DCEB7361579A02FFFB450D42DEC710671C7503D7685F`；manifest `name` “灯火晚风”、versionCode 47、背景色 `#15111d`、`package` 仍 `com.orbitv.eveningchat`。v149 基线备份 `C:\ec_rounds\v150\baseline_v149\灯火晚风-v149.rpk`（680,198 B）。
+- 桌面安装包：`C:\Users\张耀\Desktop\灯火晚风-v1.8.6.rpk`，680,792 B，SHA256 `C8FE008FE25731E44AC6DCEB7361579A02FFFB450D42DEC710671C7503D7685F`；manifest `name` “灯火晚风”、versionCode 47、背景色 `#15111d`、`package` 仍 `com.orbitv.eveningchat`。v149 基线备份 `C:\ec_rounds\v150\baseline_v149\灯火晚风-v149.rpk`（680,198 B）。GitHub main 已推送（commit `74ff78ceece8e122426f27ef40100c41124d984a`，远端 RPK 680,792 B / SHA256 `C8FE008F…D7685F` 与本地一致）。
 - v150 改动（`src/pages/Home/index.ux` 的 `<script>`；`<template>`/`<style>` 未动）：
   1. **同步回调防栈溢出**：`readDataText` 的 `settleAttempt` 发现 `fileControl.readText` 在调用返回前就同步回调时（`callingRead` 标记），先记下结果并 `setTimeout(0)` 等本次调用返回后再继续解析/读下一文件；异步回调（真机）零开销。修复前 BlueOS Studio 模拟器连续读第 4 个文件（`story/endings.json`）即 0xC00000FD 栈溢出退出；修复后模拟器全流程可进入对话（一次运行读文件 162 次成功、0 失败）。
   2. **语气分块缓存抖动**：`evictToneBandsExcept` 保留当前 band + 最近用过的另一个 band（最多 2 个）；`clearTransientDataCaches` 清空 `TONE_BAND_MRU`。
